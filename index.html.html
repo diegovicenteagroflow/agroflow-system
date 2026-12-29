@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroFlow System 3.0 PRO — Análise de Solos, Irrigação, Galpão & Orçamento</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            agro: {
+              dark: '#14562F',
+              forest: '#1B6B3A',
+              leaf: '#2D6A4F',
+              lime: '#7AB648',
+              mint: '#E6F4EA',
+              border: '#DCE7E0',
+              bg: '#F4F7F5',
+            },
+            flow: {
+              cyan: '#2BA3C7',
+              blue: '#1560A8',
+              deep: '#0E447A',
+              sky: '#EBF6FA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #EBF5EE;
+      background: linear-gradient(160deg, rgba(216, 243, 220, 0.42) 0%, rgba(240, 250, 244, 0.72) 50%, rgba(224, 242, 254, 0.38) 100%);
+      background-attachment: fixed;
+      color: #1F2937;
+    }
+
+    .agroflow-gradient-bg {
+      background: linear-gradient(135deg, #14562F 0%, #1B6B3A 48%, #1560A8 100%);
+    }
+
+    .tab-panel {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .map-region {
+      transition: all 0.22s ease;
+      cursor: pointer;
+    }
+    .map-region:hover {
+      filter: brightness(1.06);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E8EFEA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #95B8A5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1B6B3A;
+    }
+
+    /* Impressão / PDF limpo */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #D1D5DB !important;
+        break-inside: avoid;
+      }
+      .print-color {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #panel-relatorio {
+        display: block !important;
+      }
+      #panel-solo, #panel-irrigacao, #panel-galpao, #panel-culturas, #panel-historico {
+        display: none !important;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://uowkkluuacgbbnuchjoe.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_lubX_9-I60BnUz6qL6S54A_YcQLeR_L';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- ===================== CABEÇALHO FIXO ===================== -->
+  <header class="bg-white sticky top-0 z-30 shadow-xs no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-2.5 gap-3">
+        <!-- Logo Oficial Exata AGRO FLOW SYSTEM -->
+        <div class="flex items-center gap-3 shrink-0">
+          <img
+            src="data:image/png;base64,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"
+            alt="Logo Agro Flow System"
+            class="h-12 w-auto shrink-0"
+          />
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">
+              <span style="color:#14562F">AGRO</span> <span style="color:#1583C4">FLOW</span>
+            </h1>
+            <p class="text-[11px] font-bold text-gray-500 mt-1 tracking-[0.28em]">SYSTEM 3.0 PRO</p>
+          </div>
+        </div>
+
+        <!-- Navegação por 6 Abas (Container Claro Discreto) -->
+        <nav class="bg-gray-100/80 border border-gray-200 rounded-2xl p-1 flex items-center gap-1 overflow-x-auto" aria-label="Navegação principal">
+          <button id="tab-btn-solo" onclick="switchTab('solo')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-[#16512B] text-white shadow-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            <span>Solo & Calagem</span>
+          </button>
+          <button id="tab-btn-irrigacao" onclick="switchTab('irrigacao')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all text-gray-600 hover:bg-gray-100">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span>Irrigação & Pluviômetro</span>
+          </button>
+          <button id="tab-btn-galpao" onclick="switchTab('galpao')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all text-gray-600 hover:bg-gray-100">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5Z"/><path d="M9 21v-7h6v7"/></svg>
+            <span>Galpão & OS</span>
+          </button>
+          <button id="tab-btn-relatorio" onclick="switchTab('relatorio')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all text-gray-600 hover:bg-gray-100">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Relatório Final</span>
+          </button>
+          <button id="tab-btn-culturas" onclick="switchTab('culturas')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all text-gray-600 hover:bg-gray-100">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Base de Culturas</span>
+          </button>
+          <button id="tab-btn-historico" onclick="switchTab('historico')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all text-gray-600 hover:bg-gray-100">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            <span>Histórico & Custos</span>
+            <span id="badge-historico" class="px-1.5 py-0.5 bg-agro-mint text-agro-dark text-[10px] font-extrabold rounded-full">0</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+    <!-- Linha fina degradê oficial -->
+    <div class="h-1 bg-gradient-to-r from-[#1B6B3A] via-[#7AB648] to-[#1560A8]"></div>
+  </header>
+
+  <!-- ===================== FAIXA LIMPA DE GLEBA ATIVA ===================== -->
+  <div class="bg-white/85 backdrop-blur-xs border-b border-emerald-900/10 py-2 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+      <span class="inline-flex items-center gap-1.5 font-semibold text-gray-600">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#7AB648]"></span>
+        Gleba: <strong id="strip-gleba" class="text-agro-dark uppercase">MOINHO</strong>
+      </span>
+      <span class="text-gray-300">|</span>
+      <span class="font-semibold text-gray-600">Área: <strong id="strip-area" class="text-gray-900">10,0 ha</strong></span>
+      <span class="text-gray-300">|</span>
+      <span class="font-semibold text-gray-600">Cultura: <strong id="strip-cultura" class="text-agro-dark">MILHO</strong></span>
+      <span class="text-gray-300">|</span>
+      <span class="font-semibold text-gray-600">V1 / V2: <strong id="strip-v1v2" class="text-agro-dark">56,8% / 70%</strong></span>
+      <span class="text-gray-300">|</span>
+      <span class="font-semibold text-gray-600 inline-flex items-center gap-1.5">
+        NC:
+        <span id="strip-nc" class="px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-agro-dark font-extrabold">2,22 t/ha</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ===================== CONTEÚDO PRINCIPAL ===================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ============================================================
+         ABA 1: SOLO & CALAGEM
+    ============================================================ -->
+    <section id="panel-solo" class="tab-panel space-y-6">
+
+      <!-- Card Interativo: Padrão Regional de Análise de Solo -->
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+        <div class="flex flex-col md:flex-row items-center gap-5">
+          <!-- Caixa do Mapa Geograficamente Fiel -->
+          <div class="w-36 h-40 shrink-0 rounded-2xl bg-emerald-50/40 border border-emerald-100 p-2 flex items-center justify-center">
+            <svg viewBox="0 0 400 410" preserveAspectRatio="xMidYMid meet" class="w-full h-full" role="img" aria-label="Mapa do Brasil Padrão IAC vs Nacional">
+              <!-- Contorno Real do Brasil (clicável para Padrão Nacional) -->
+              <path id="map-br-nacional" onclick="selecionarRegiao('nacional')" class="map-region"
+                d="M 147.1,27.3 L 153.3,38.3 L 166.7,56.5 L 193.3,54.7 L 218.2,38.3 L 224.4,34.6 L 230.7,47.4 L 239.6,58.4 L 236.0,73.0 L 251.1,79.4 L 268.9,84.0 L 289.3,97.7 L 313.3,100.4 L 340.0,108.6 L 369.3,127.8 L 372.9,140.6 L 372.9,149.7 L 364.0,164.3 L 353.3,175.3 L 340.0,193.6 L 335.6,210.0 L 333.8,234.7 L 324.0,260.3 L 317.8,283.1 L 298.2,284.9 L 282.2,289.5 L 270.7,294.1 L 255.6,305.0 L 251.1,316.9 L 250.2,330.6 L 239.6,343.4 L 227.1,358.0 L 218.2,369.0 L 207.6,382.7 L 197.8,367.2 L 180.0,356.2 L 170.2,350.7 L 184.4,335.2 L 200.4,323.3 L 204.0,307.8 L 196.9,294.1 L 186.2,280.4 L 168.4,275.8 L 168.4,257.5 L 171.1,234.7 L 162.2,222.8 L 147.1,216.4 L 140.0,198.1 L 117.8,189.0 L 101.8,170.7 L 84.9,166.2 L 64.4,175.3 L 55.6,161.6 L 35.1,157.0 L 25.3,143.3 L 35.1,134.2 L 60.0,113.2 L 64.4,88.5 L 82.2,70.2 L 86.7,56.5 L 108.9,52.0 L 117.8,36.4 L 135.6,31.0 Z"
+                fill="#7AC5E4" stroke="#ffffff" stroke-width="2" />
+              <text x="200" y="185" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800" pointer-events="none">BRASIL</text>
+              <!-- Polígono Real de São Paulo (clicável para Padrão IAC) -->
+              <path id="map-br-sp" onclick="selecionarRegiao('sp')" class="map-region"
+                d="M 210.2,281.3 L 221.8,268.5 L 228.9,257.5 L 242.2,255.7 L 257.3,257.5 L 262.7,262.1 L 268.9,271.2 L 273.3,281.3 L 284.0,280.4 L 289.3,283.1 L 284.0,288.6 L 270.7,294.1 L 260.0,301.4 L 254.7,305.0 L 246.7,299.6 L 242.2,289.5 L 233.3,283.1 L 221.8,281.3 L 210.2,281.3 Z"
+                fill="#1B6B3A" stroke="#ffffff" stroke-width="2.5" />
+              <text x="251" y="284" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="800" pointer-events="none">SP</text>
+            </svg>
+          </div>
+
+          <!-- Texto e 2 Cards de Seleção Lado a Lado -->
+          <div class="flex-1 w-full">
+            <h2 class="text-base sm:text-lg font-extrabold text-agro-dark">Padrão Regional de Análise de Solo</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+              Clique no mapa ou escolha abaixo para alternar automaticamente unidade e extrator de Fósforo.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3.5">
+              <button type="button" id="btn-regiao-sp" onclick="selecionarRegiao('sp')" class="text-left px-4 py-3.5 rounded-2xl border-2 border-[#1B6B3A] bg-emerald-50/60 transition flex items-center gap-3">
+                <span class="w-4 h-4 rounded-full bg-[#1B6B3A] ring-4 ring-emerald-100 shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-extrabold text-agro-dark">São Paulo — Padrão IAC</span>
+                    <span id="pill-ativo-sp" class="px-2 py-0.5 rounded-full bg-[#16512B] text-white text-[10px] font-extrabold uppercase">ATIVO</span>
+                  </div>
+                  <p class="text-xs text-gray-600 mt-0.5">Boletim 100 • P-Resina • mmolc/dm³</p>
+                </div>
+              </button>
+
+              <button type="button" id="btn-regiao-nacional" onclick="selecionarRegiao('nacional')" class="text-left px-4 py-3.5 rounded-2xl border-2 border-gray-200 bg-white hover:border-flow-cyan transition flex items-center gap-3">
+                <span class="w-4 h-4 rounded-full bg-flow-blue ring-4 ring-sky-100 shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-extrabold text-gray-800">Demais Estados — Nacional</span>
+                    <span id="pill-ativo-nacional" class="hidden px-2 py-0.5 rounded-full bg-flow-blue text-white text-[10px] font-extrabold uppercase">ATIVO</span>
+                  </div>
+                  <p class="text-xs text-gray-500 mt-0.5">Embrapa / 5ª Aprox. • P-Mehlich-1 • cmolc/dm³</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layout em 2 Colunas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUNA ESQUERDA: FORMULÁRIOS -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Passo 1: Identificação da Gleba -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-agro-mint text-agro-dark flex items-center justify-center font-extrabold text-sm">1</span>
+                <h2 class="text-base font-bold text-agro-dark">Identificação da Gleba</h2>
+              </div>
+              <span id="badge-padrao-card" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-agro-mint text-agro-dark">IAC (SP)</span>
+            </div>
+
+            <!-- Autocomplete de Cultura -->
+            <div class="relative" id="cultura-autocomplete-wrap">
+              <label for="input-cultura-search" class="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1.5">Cultura (Digite ou clique na seta)</label>
+              <div class="relative">
+                <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                  type="text"
+                  id="input-cultura-search"
+                  autocomplete="off"
+                  value="MILHO"
+                  placeholder="Digite ex: milho, soja, cafe..."
+                  class="w-full rounded-xl border border-gray-300 bg-gray-50/70 pl-10 pr-10 py-2.5 text-sm font-bold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition"
+                />
+                <button type="button" id="btn-cultura-toggle" onclick="toggleListaCulturas()" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200/70 transition" aria-label="Abrir lista de culturas">
+                  ▾
+                </button>
+              </div>
+              <div id="cultura-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-agro-border rounded-xl shadow-xl max-h-60 overflow-y-auto z-30 divide-y divide-gray-100"></div>
+              <p id="cultura-selecionada-info" class="text-xs font-semibold text-agro-forest mt-1.5">Selecionada: MILHO • Meta V2: 70%</p>
+            </div>
+
+            <!-- Gleba e Área -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="input-gleba" class="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">Nome da Gleba</label>
+                <input type="text" id="input-gleba" value="MOINHO" placeholder="Ex: Talhão 01" class="w-full rounded-xl border border-gray-300 bg-gray-50/70 px-3.5 py-2.5 text-sm font-semibold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition" />
+              </div>
+              <div>
+                <label for="input-area" class="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">Área (ha)</label>
+                <input type="number" step="0.1" min="0.1" id="input-area" value="10" class="w-full rounded-xl border border-gray-300 bg-gray-50/70 px-3 py-2.5 text-sm font-bold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Data de Plantio -->
+            <div>
+              <label for="input-data" class="block text-xs font-bold text-gray-600 uppercase tracking-wide mb-1">Data de Plantio</label>
+              <input type="date" id="input-data" value="2026-06-26" class="w-full rounded-xl border border-gray-300 bg-gray-50/70 px-3.5 py-2.5 text-sm font-semibold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition" />
+            </div>
+          </div>
+
+          <!-- Passo 2: Análise Química do Solo -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-agro-mint text-agro-dark flex items-center justify-center font-extrabold text-sm">2</span>
+                <h2 class="text-base font-bold text-agro-dark">Análise Química do Solo</h2>
+              </div>
+              <span id="label-unidade-atual" class="text-xs font-bold px-2.5 py-1 rounded-full bg-agro-mint text-agro-dark">mmolc/dm³</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5">
+              <div>
+                <label for="input-p" class="block text-xs font-semibold text-gray-600 mb-1">Fósforo (P) <span class="text-gray-400 font-normal">mg/dm³</span></label>
+                <input type="number" step="0.1" min="0" id="input-p" value="32" class="w-full rounded-xl border border-gray-300 bg-gray-50/70 px-3 py-2 text-sm font-bold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition" />
+              </div>
+              <div>
+                <label for="input-k" class="block text-xs font-semibold text-gray-600 mb-1">K (Potássio) <span class="unit-label text-gray-400 font-normal">mmolc/dm³</span></label>
+                <input type="number" step="0.1" min="0" id="input-k" value="6.2" class="w-full rounded-xl border border-gray-300 bg-gray-50/70 px-3 py-2 text-sm font-bold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition" />
+              </div>
+              <div>
+                <label for="input-ca" class="block text-xs font-semibold text-gray-600 mb-1">Ca²⁺ (Cálcio) <span class="unit-label text-gray-400 font-normal">mmolc/dm³</span></label>
+                <input type="number" step="0.1" min="0" id="input-ca" value="53" class="w-full rounded-xl border border-gray-300 bg-gray-50/70 px-3 py-2 text-sm font-bold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition" />
+              </div>
+              <div>
+                <label for="input-mg" class="block text-xs font-semibold text-gray-600 mb-1">Mg²⁺ (Magnésio) <span class="unit-label text-gray-400 font-normal">mmolc/dm³</span></label>
+                <input type="number" step="0.1" min="0" id="input-mg" value="17" class="w-full rounded-xl border border-gray-300 bg-gray-50/70 px-3 py-2 text-sm font-bold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition" />
+              </div>
+              <div class="col-span-2">
+                <label for="input-hal" class="block text-xs font-semibold text-gray-600 mb-1">H+Al (Acidez Potencial) <span class="unit-label text-gray-400 font-normal">mmolc/dm³</span></label>
+                <input type="number" step="0.1" min="0" id="input-hal" value="58" class="w-full rounded-xl border border-gray-300 bg-gray-50/70 px-3 py-2 text-sm font-bold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 focus:bg-white outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Gaveta Configurações Avançadas -->
+            <div class="border border-agro-border rounded-xl overflow-hidden">
+              <button type="button" onclick="toggleConfigAvancadasSolo()" class="w-full flex items-center justify-between px-3.5 py-2.5 bg-agro-bg hover:bg-agro-mint/40 text-xs font-bold text-gray-700 transition">
+                <span class="flex items-center gap-2">
+                  <span>⚙️ Configurações Avançadas</span>
+                  <span id="badge-manual-solo" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">MANUAL</span>
+                </span>
+                <span id="arrow-adv-solo">▾</span>
+              </button>
+              <div id="adv-solo-body" class="hidden p-3.5 bg-white border-t border-agro-border space-y-3 text-xs">
+                <div>
+                  <label for="adv-extrator-p" class="block font-semibold text-gray-600 mb-1">Extrator de Fósforo (P)</label>
+                  <select id="adv-extrator-p" class="w-full rounded-lg border border-gray-300 px-2.5 py-2 font-semibold text-gray-800 outline-none focus:border-agro-forest">
+                    <option value="auto">Automático (pelo Mapa do Brasil)</option>
+                    <option value="resina">Forçar P-Resina (IAC)</option>
+                    <option value="mehlich">Forçar P-Mehlich-1 (Nacional)</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="block font-semibold text-gray-600 mb-1">Unidade Manual da Análise</span>
+                  <div class="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-lg">
+                    <button type="button" id="unit-btn-mmolc" onclick="setUnit('mmolc', true, true)" class="py-1.5 rounded-md font-bold bg-agro-forest text-white">mmolc/dm³</button>
+                    <button type="button" id="unit-btn-cmolc" onclick="setUnit('cmolc', true, true)" class="py-1.5 rounded-md font-bold text-gray-600">cmolc/dm³</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="input-al" class="block font-semibold text-gray-600 mb-1">Al³⁺ (<span class="unit-label">mmolc/dm³</span>)</label>
+                    <input type="number" step="0.1" min="0" id="input-al" value="0" class="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 font-bold text-gray-800 outline-none focus:border-agro-forest" />
+                  </div>
+                  <div>
+                    <label for="input-prnt" class="block font-semibold text-gray-600 mb-1">PRNT Calcário (%)</label>
+                    <input type="number" step="1" min="1" max="150" id="input-prnt" value="80" class="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 font-bold text-gray-800 outline-none focus:border-agro-forest" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Passo 3: Orçamento Rápido da Gleba -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-agro-mint text-agro-dark flex items-center justify-center font-extrabold text-sm">3</span>
+                <h2 class="text-base font-bold text-agro-dark">Orçamento Rápido da Gleba</h2>
+              </div>
+              <span class="text-[11px] font-semibold text-gray-400">Aceita 3200 ou 3.200</span>
+            </div>
+
+            <!-- A) Calagem -->
+            <div class="p-3.5 rounded-xl bg-agro-mint/45 border border-agro-forest/20 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-agro-dark uppercase tracking-wide">A) Calagem (Automático da Análise)</span>
+                <button type="button" onclick="puxarPrecoGalpao('calcario')" class="text-[11px] font-bold text-flow-blue hover:text-flow-deep hover:underline">Puxar do Galpão</button>
+              </div>
+              <p id="orc-calc-resumo" class="text-xs font-semibold text-agro-forest bg-white/90 px-2.5 py-1.5 rounded-lg border border-agro-forest/15">
+                Total necessário: 22,18 t (2,22 t/ha × 10,0 ha)
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div>
+                  <label for="orc-preco-calcario" class="block text-xs font-semibold text-gray-600 mb-1">Preço Calcário (R$/t)</label>
+                  <input type="text" inputmode="decimal" id="orc-preco-calcario" value="200" placeholder="Ex: 200" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-800 focus:border-agro-forest focus:ring-2 focus:ring-agro-forest/20 outline-none" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-white border border-agro-forest/20 text-right">
+                  <span class="block text-[10px] font-bold uppercase text-gray-400">Subtotal Calagem</span>
+                  <strong id="orc-sub-calcario" class="text-sm font-extrabold text-agro-dark">R$ 4.436,00</strong>
+                  <span id="orc-sub-calcario-ha" class="block text-[11px] font-semibold text-agro-forest">R$ 443,60/ha</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- B) Adubação de Plantio (Opcional) -->
+            <div class="p-3.5 rounded-xl bg-agro-bg border border-agro-border space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-gray-700 uppercase tracking-wide">B) Adubação de Plantio (Opcional)</span>
+                <button type="button" onclick="puxarPrecoGalpao('adubo')" class="text-[11px] font-bold text-flow-blue hover:text-flow-deep hover:underline">Puxar do Galpão</button>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="orc-dose-adubo" class="block text-xs font-semibold text-gray-600 mb-1">Dose (kg/ha)</label>
+                  <input type="number" step="10" min="0" id="orc-dose-adubo" value="300" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-800 focus:border-agro-forest outline-none" />
+                </div>
+                <div>
+                  <label for="orc-preco-adubo" class="block text-xs font-semibold text-gray-600 mb-1">Preço Adubo (R$/t)</label>
+                  <input type="text" inputmode="decimal" id="orc-preco-adubo" value="3200" placeholder="Ex: 3.200" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold text-gray-800 focus:border-agro-forest outline-none" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1.5 border-t border-gray-200/80">
+                <span id="orc-adub-ton" class="text-gray-500 font-semibold">Total adubo: 3,00 t</span>
+                <span id="orc-sub-adubo" class="font-extrabold text-gray-800">R$ 9.600,00</span>
+              </div>
+            </div>
+
+            <!-- Total Geral -->
+            <div class="p-4 rounded-xl agroflow-gradient-bg text-white flex items-center justify-between gap-2 shadow-sm">
+              <div>
+                <p id="orc-res-label" class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">Investimento Total Estimado</p>
+                <p id="orc-res-total" class="text-xl font-black mt-0.5">R$ 14.036,00</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-sky-100">Custo / ha</p>
+                <p id="orc-res-ha" class="text-sm font-extrabold mt-0.5">R$ 1.403,60/ha</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: RESULTADOS EM TEMPO REAL -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- 4 Cards KPI -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-4">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Soma de Bases (SB)</p>
+              <p id="kpi-sb" class="text-2xl font-black text-agro-dark mt-1">76,2</p>
+              <p class="unit-label text-xs text-gray-500 mt-0.5">mmolc/dm³</p>
+            </div>
+            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-4">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">CTC (T)</p>
+              <p id="kpi-ctc" class="text-2xl font-black text-agro-dark mt-1">134,2</p>
+              <p class="unit-label text-xs text-gray-500 mt-0.5">mmolc/dm³</p>
+            </div>
+            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-4">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Saturação (V1%)</p>
+              <p id="kpi-v1" class="text-2xl font-black text-agro-leaf mt-1">56,8%</p>
+              <p class="text-xs text-gray-500 mt-0.5">Meta V2: <strong id="kpi-v2" class="text-agro-dark">70%</strong></p>
+            </div>
+            <div class="bg-gradient-to-br from-agro-dark to-agro-forest text-white rounded-2xl shadow-md p-4">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Calagem (NC)</p>
+              <p id="kpi-nc" class="text-2xl font-black mt-1">2,22 <span class="text-sm font-semibold">t/ha</span></p>
+              <p id="kpi-nc-total" class="text-xs text-emerald-100 mt-0.5 font-semibold">Total: 22,18 t</p>
+            </div>
+          </div>
+
+          <!-- Barra V1 vs V2 + Gráfico de Rosca CTC -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold text-agro-dark">Saturação por Bases (V1 vs V2)</h3>
+                <span id="status-calagem-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Calagem Necessária</span>
+              </div>
+              <div class="mt-4">
+                <div class="flex justify-between text-xs font-semibold text-gray-600 mb-1.5">
+                  <span>Atual (V1): <strong id="bar-v1-text" class="text-agro-dark">56,8%</strong></span>
+                  <span>Meta (V2): <strong id="bar-v2-text" class="text-agro-forest">70%</strong></span>
+                </div>
+                <div class="relative w-full h-5 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+                  <div id="bar-v1-fill" class="h-full bg-gradient-to-r from-agro-forest to-agro-lime rounded-full transition-all duration-300" style="width: 56.8%;"></div>
+                  <div id="bar-v2-marker" class="absolute top-0 bottom-0 w-1 bg-agro-dark z-10 transition-all duration-300" style="left: 70%;"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-gray-400 mt-1">
+                  <span>0%</span><span>50%</span><span>100%</span>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+                <span class="text-gray-500 font-medium">Aplicar calcário até:</span>
+                <span id="kpi-data-limite" class="font-bold text-agro-dark bg-agro-mint px-2.5 py-1 rounded-lg">28/03/2026</span>
+              </div>
+            </div>
+
+            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+              <h3 class="text-sm font-bold text-agro-dark mb-3">Composição da CTC (T)</h3>
+              <div class="flex items-center gap-4">
+                <div class="relative w-28 h-28 shrink-0">
+                  <svg id="ctc-donut-svg" viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                    <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#E5E7EB" stroke-width="4.2"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">CTC</span>
+                    <span id="donut-ctc-val" class="text-xs font-black text-agro-dark">134,2</span>
+                  </div>
+                </div>
+                <div id="ctc-legend" class="flex-1 space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnóstico de Nutrientes & Recomendações (Boletim 100 / 200) -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="text-sm font-bold text-agro-dark">Diagnóstico de Nutrientes & Recomendações (Boletim 100 / 200)</h3>
+              <span id="rec-cultura-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-agro-dark text-white">MILHO</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div class="p-3.5 rounded-xl border border-agro-border bg-agro-bg/60 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-gray-500">Fósforo (P)</p>
+                  <p id="interp-p-val" class="text-lg font-black text-gray-800">32,0 <span class="text-xs font-normal text-gray-500">mg/dm³</span></p>
+                </div>
+                <span id="interp-p-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">MÉDIO</span>
+              </div>
+              <div class="p-3.5 rounded-xl border border-agro-border bg-agro-bg/60 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-gray-500">Potássio (K)</p>
+                  <p id="interp-k-val" class="text-lg font-black text-gray-800">6,2 <span class="unit-label text-xs font-normal text-gray-500">mmolc/dm³</span></p>
+                </div>
+                <span id="interp-k-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">BOM / ALTO</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-3">
+              <div class="p-3 rounded-xl bg-agro-bg border border-agro-border">
+                <span class="block font-bold text-agro-dark uppercase text-[10px] tracking-wider">Adubação de Plantio (Boletim 100)</span>
+                <span id="rec-plantio" class="block text-gray-800 font-semibold mt-1">--</span>
+              </div>
+              <div class="p-3 rounded-xl bg-agro-bg border border-agro-border">
+                <span class="block font-bold text-agro-dark uppercase text-[10px] tracking-wider">Adubação de Cobertura (Boletim 100)</span>
+                <span id="rec-cobertura" class="block text-gray-800 font-semibold mt-1">--</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs mb-3">
+              <div class="p-2.5 rounded-xl bg-white border border-agro-border">
+                <span class="block font-bold text-gray-400 uppercase text-[10px]">Ciclo (Boletim 200)</span>
+                <span id="rec-ciclo" class="block text-gray-800 font-bold mt-0.5">--</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-agro-border">
+                <span class="block font-bold text-gray-400 uppercase text-[10px]">Espaçamento (B200)</span>
+                <span id="rec-espacamento" class="block text-gray-800 font-bold mt-0.5">--</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-agro-border">
+                <span class="block font-bold text-gray-400 uppercase text-[10px]">Época (B200)</span>
+                <span id="rec-epoca" class="block text-gray-800 font-bold mt-0.5">--</span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-agro-mint/50 border border-agro-forest/20 text-xs">
+              <span class="font-extrabold text-agro-dark uppercase text-[10px] tracking-wider">Observação Técnica: </span>
+              <span id="rec-obs" class="text-gray-800 font-semibold">--</span>
+            </div>
+          </div>
+
+          <!-- Checagem Rápida de Estoque (Galpão) -->
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-agro-dark">Checagem Rápida de Estoque (Galpão)</h3>
+              <button onclick="switchTab('galpao')" class="text-xs font-bold text-flow-blue hover:text-flow-deep hover:underline">Abrir Galpão & OS →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-4">
+              <div id="check-est-calcario" class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 font-semibold">
+                Calcário: saldo OK
+              </div>
+              <div id="check-est-adubo" class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 font-semibold">
+                Adubo: saldo OK
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="switchTab('relatorio')" class="px-4 py-2.5 rounded-xl bg-flow-blue hover:bg-flow-deep text-white text-xs font-bold shadow-sm transition">
+                Ir para Relatório Final
+              </button>
+              <button onclick="salvarGlebaHistorico()" class="px-4 py-2.5 rounded-xl bg-agro-forest hover:bg-agro-dark text-white text-xs font-bold shadow-sm transition">
+                Salvar no Histórico
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ABA 2: IRRIGAÇÃO & PLUVIÔMETRO
+    ============================================================ -->
+    <section id="panel-irrigacao" class="tab-panel hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-black text-flow-deep">Irrigação Diária & Pluviômetro</h2>
+        <p class="text-sm text-gray-600">Manejo de lâmina de água e balanço hídrico diário para a gleba <strong id="irrig-gleba-titulo" class="text-flow-blue">MOINHO</strong>.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-flow-sky text-flow-blue flex items-center justify-center font-extrabold text-sm">💧</span>
+            <h3 class="text-base font-bold text-flow-deep">Parâmetros de Irrigação</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="input-kc" class="block text-xs font-bold text-gray-600 mb-1">Kc Atual</label>
+              <input type="number" step="0.05" min="0" max="2" id="input-kc" value="0.85" class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-bold text-gray-800 focus:border-flow-cyan focus:bg-white outline-none" />
+            </div>
+            <div>
+              <label for="input-eto" class="block text-xs font-bold text-gray-600 mb-1">ETo (mm/dia)</label>
+              <input type="number" step="0.1" min="0" id="input-eto" value="4.5" class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-bold text-gray-800 focus:border-flow-cyan focus:bg-white outline-none" />
+            </div>
+            <div>
+              <label for="input-efic" class="block text-xs font-bold text-gray-600 mb-1">Eficiência (%)</label>
+              <input type="number" step="1" min="10" max="100" id="input-efic" value="100" class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-bold text-gray-800 focus:border-flow-cyan focus:bg-white outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="p-3.5 rounded-xl bg-flow-sky border border-sky-200">
+              <p class="text-[10px] font-extrabold uppercase text-flow-blue">ETc (Cultura)</p>
+              <p id="irrig-etc" class="text-xl font-black text-flow-deep mt-0.5">3,83 <span class="text-xs font-semibold">mm/d</span></p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-flow-sky border border-sky-200">
+              <p class="text-[10px] font-extrabold uppercase text-flow-blue">Lâmina Bruta</p>
+              <p id="irrig-lamina" class="text-xl font-black text-flow-deep mt-0.5">3,83 <span class="text-xs font-semibold">mm/d</span></p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gradient-to-br from-flow-cyan to-flow-blue text-white shadow-sm">
+              <p class="text-[10px] font-extrabold uppercase text-sky-100">Volume Total</p>
+              <p id="irrig-volume" class="text-lg font-black mt-0.5">38.250 <span class="text-[11px] font-semibold">L/ha</span></p>
+              <p id="irrig-m3-total" class="text-[11px] text-sky-100 font-semibold mt-0.5">382,5 m³/dia na área</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-flow-deep">Pluviômetro & Balanço Hídrico no Solo</h3>
+            <span class="text-xs font-semibold text-flow-blue bg-flow-sky px-2.5 py-1 rounded-full">Salvo por Gleba</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-5">
+            <div class="flex sm:flex-col items-center gap-3 shrink-0">
+              <div class="w-16 h-40 rounded-b-3xl border-2 border-t-0 border-flow-deep bg-sky-50 flex flex-col justify-end overflow-hidden relative shadow-inner">
+                <div id="pluv-nivel" class="bg-gradient-to-t from-flow-blue to-flow-cyan transition-all duration-500 w-full" style="height: 100%;"></div>
+              </div>
+              <span id="pluv-pct-texto" class="text-xs font-extrabold text-flow-deep">100% cheio</span>
+            </div>
+
+            <div class="flex-1 space-y-3">
+              <div class="p-3.5 rounded-xl bg-flow-sky border border-sky-200">
+                <p id="pluv-status" class="text-base font-black text-flow-deep">Registre a primeira chuva</p>
+                <p id="pluv-detalhe" class="text-xs text-gray-600 mt-1">O cálculo considera o solo na capacidade máxima no primeiro dia registrado.</p>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                <div>
+                  <label for="pluv-data" class="block font-bold text-gray-600 mb-1">Data</label>
+                  <input type="date" id="pluv-data" class="w-full rounded-lg border border-gray-300 px-2.5 py-2 font-semibold outline-none focus:border-flow-cyan" />
+                </div>
+                <div>
+                  <label for="pluv-chuva" class="block font-bold text-gray-600 mb-1">Chuva (mm)</label>
+                  <input type="number" min="0" step="0.5" id="pluv-chuva" placeholder="0" class="w-full rounded-lg border border-gray-300 px-2.5 py-2 font-bold outline-none focus:border-flow-cyan" />
+                </div>
+                <div>
+                  <label for="pluv-irrig" class="block font-bold text-gray-600 mb-1">Irrigação (mm)</label>
+                  <input type="number" min="0" step="0.5" id="pluv-irrig" placeholder="0" class="w-full rounded-lg border border-gray-300 px-2.5 py-2 font-bold outline-none focus:border-flow-cyan" />
+                </div>
+                <div>
+                  <label for="pluv-cad" class="block font-bold text-gray-600 mb-1">CAD do Solo (mm)</label>
+                  <input type="number" min="5" id="pluv-cad" value="50" class="w-full rounded-lg border border-gray-300 px-2.5 py-2 font-bold outline-none focus:border-flow-cyan" />
+                </div>
+                <div>
+                  <label for="pluv-lim" class="block font-bold text-gray-600 mb-1">Irrigar ao faltar (mm)</label>
+                  <input type="number" min="1" id="pluv-lim" value="25" class="w-full rounded-lg border border-gray-300 px-2.5 py-2 font-bold outline-none focus:border-flow-cyan" />
+                </div>
+                <div class="flex items-end">
+                  <button type="button" onclick="registrarChuva()" class="w-full py-2 px-3 rounded-lg bg-flow-blue hover:bg-flow-deep text-white font-bold transition shadow-sm">
+                    + Registrar Dia
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-gray-100">
+            <h4 class="text-xs font-bold uppercase text-gray-400 mb-2">Últimos Registros da Gleba</h4>
+            <ul id="pluv-lista" class="space-y-1.5 text-xs text-gray-700"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ABA 3: GALPÃO & ORDENS DE SERVIÇO (OS)
+    ============================================================ -->
+    <section id="panel-galpao" class="tab-panel hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-black text-agro-dark">Galpão de Insumos & Ordens de Serviço (OS)</h2>
+        <p class="text-sm text-gray-600">Controle de estoque, lista de compras automática e emissão de OS com baixa direta no galpão.</p>
+      </div>
+
+      <!-- Lista de Compras Automática -->
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-sm">🛒</span>
+            <h3 class="text-sm font-extrabold text-agro-dark">Lista de Compras Automática (Gleba Ativa)</h3>
+          </div>
+          <button onclick="copiarCotacaoWhatsApp()" class="px-3.5 py-2 rounded-xl bg-agro-forest hover:bg-agro-dark text-white text-xs font-bold transition shadow-sm">
+            Copiar Cotação (WhatsApp)
+          </button>
+        </div>
+        <div id="lista-compras-box" class="text-xs text-gray-700"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-agro-dark text-white flex items-center justify-between">
+              <h3 class="text-sm font-bold">Estoque Atual do Galpão</h3>
+              <span class="text-[11px] text-emerald-200">Valores em toneladas (t)</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-agro-bg text-[11px] uppercase text-gray-500 border-b border-agro-border">
+                    <th class="py-2.5 px-4 font-bold">Insumo</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Saldo (t)</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Preço (R$/t)</th>
+                    <th class="py-2.5 px-4 font-bold text-right">Movimentar</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-estoque-body" class="divide-y divide-gray-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-agro-dark mb-3">Cadastrar Novo Insumo no Galpão</h3>
+            <form onsubmit="adicionarInsumo(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              <div class="sm:col-span-2">
+                <label class="block font-semibold text-gray-600 mb-1">Nome do Insumo *</label>
+                <input type="text" id="est-novo-nome" required placeholder="Ex: Gesso Agrícola" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-600 mb-1">Saldo Inicial (t) *</label>
+                <input type="number" step="0.1" min="0" id="est-novo-saldo" required value="10" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold outline-none focus:border-agro-forest" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-600 mb-1">Preço (R$/t) *</label>
+                <input type="text" inputmode="decimal" id="est-novo-preco" required value="250" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold outline-none focus:border-agro-forest" />
+              </div>
+              <div class="sm:col-span-4 flex justify-end">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-agro-forest hover:bg-agro-dark text-white font-bold transition">+ Adicionar ao Estoque</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-agro-dark mb-3">Emitir Ordem de Serviço (OS)</h3>
+            <form onsubmit="emitirOS(event)" class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-gray-600 mb-1">Operador / Tratorista *</label>
+                  <input type="text" id="os-operador" required placeholder="Ex: João Silva" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-600 mb-1">Máquina / Implemento *</label>
+                  <input type="text" id="os-maquina" required placeholder="Ex: Trator 120cv + Distribuidor" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-600 mb-1">Operação *</label>
+                <select id="os-operacao" onchange="preencherQtdOS()" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-semibold outline-none focus:border-agro-forest">
+                  <option value="Calagem (Aplicação de Calcário)">Calagem (Aplicação de Calcário)</option>
+                  <option value="Adubação de Plantio">Adubação de Plantio</option>
+                  <option value="Adubação de Cobertura">Adubação de Cobertura</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="col-span-2">
+                  <label class="block font-semibold text-gray-600 mb-1">Insumo do Galpão *</label>
+                  <select id="os-insumo" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-semibold outline-none focus:border-agro-forest"></select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-600 mb-1">Qtd Total (t) *</label>
+                  <input type="number" step="0.01" min="0.01" id="os-qtd" required value="22.18" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold outline-none focus:border-agro-forest" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-flow-blue hover:bg-flow-deep text-white font-bold transition shadow-sm">
+                Gerar Ordem de Serviço
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+            <h3 class="text-sm font-bold text-agro-dark mb-3">Ordens de Serviço Emitidas</h3>
+            <div id="lista-os-box" class="space-y-3 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ABA 4: RELATÓRIO FINAL UNIFICADO
+    ============================================================ -->
+    <section id="panel-relatorio" class="tab-panel hidden space-y-5">
+      <!-- Barra de Ações do Relatório -->
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-xl font-black text-agro-dark">Relatório Final Unificado</h2>
+          <p class="text-sm text-gray-600">Laudo completo de solo, calagem, orçamento, irrigação e estoque pronto para compartilhar ou imprimir.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="copiarRelatorioWhatsApp()" class="px-4 py-2.5 rounded-xl bg-agro-forest hover:bg-agro-dark text-white text-xs font-bold shadow-sm transition">
+            Copiar WhatsApp
+          </button>
+          <button onclick="switchTab('galpao')" class="px-4 py-2.5 rounded-xl bg-flow-blue hover:bg-flow-deep text-white text-xs font-bold shadow-sm transition">
+            Emitir OS
+          </button>
+          <button onclick="salvarGlebaHistorico()" class="px-4 py-2.5 rounded-xl bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs font-bold shadow-sm transition">
+            Salvar no Histórico
+          </button>
+          <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-agro-dark hover:bg-agro-forest text-white text-xs font-bold shadow-sm transition">
+            Imprimir / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Folha do Relatório -->
+      <div class="bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-6 sm:p-8 space-y-6 print-card">
+        <div class="text-center pb-5 border-b-2 border-agro-border">
+          <img
+            src="data:image/png;base64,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"
+            alt="Logo Agro Flow System"
+            class="h-16 w-auto mx-auto"
+          />
+          <div class="mt-2">
+            <div class="text-2xl font-extrabold tracking-tight leading-none">
+              <span style="color:#14562F">AGRO</span> <span style="color:#1583C4">FLOW</span>
+            </div>
+            <div class="text-[10px] font-bold text-gray-500 tracking-[0.28em] mt-1">SYSTEM 3.0 PRO • LAUDO AGRONÔMICO</div>
+          </div>
+          <p id="rep-cabecalho-meta" class="text-xs font-semibold text-gray-500 mt-3">--</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-agro-bg border border-agro-border space-y-1.5 print-color">
+            <h3 class="font-extrabold uppercase text-agro-dark">1. Fertilidade & Calagem</h3>
+            <p>SB: <strong id="rep-sb">--</strong> | CTC (T): <strong id="rep-ctc">--</strong></p>
+            <p>Saturação Atual (V1): <strong id="rep-v1">--</strong> | Meta (V2): <strong id="rep-v2">--</strong></p>
+            <p>Necessidade de Calagem: <strong id="rep-nc" class="text-agro-dark text-sm">--</strong></p>
+            <p>Prazo limite de aplicação: <strong id="rep-prazo">--</strong></p>
+            <p id="rep-extrator-nota" class="text-[11px] text-gray-500 pt-1 border-t border-gray-200">--</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-agro-bg border border-agro-border space-y-1.5 print-color">
+            <h3 class="font-extrabold uppercase text-agro-dark">2. Nutrientes & Fitotecnia (B100/B200)</h3>
+            <p>Fósforo (P): <strong id="rep-p">--</strong> | Potássio (K): <strong id="rep-k">--</strong></p>
+            <p>Plantio: <strong id="rep-plantio">--</strong></p>
+            <p>Cobertura: <strong id="rep-cobertura">--</strong></p>
+            <p>Fitotecnia (B200): <strong id="rep-b200">--</strong></p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-flow-sky border border-sky-200 space-y-1.5 print-color">
+            <h3 class="font-extrabold uppercase text-flow-deep">3. Irrigação & Pluviômetro</h3>
+            <p>ETc: <strong id="rep-etc">--</strong> | Lâmina Bruta: <strong id="rep-lamina">--</strong></p>
+            <p>Volume Diário: <strong id="rep-volume">--</strong></p>
+            <p>Status do Solo (Pluviômetro): <strong id="rep-pluv">--</strong></p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-agro-mint/50 border border-agro-forest/25 space-y-1.5 print-color">
+            <h3 class="font-extrabold uppercase text-agro-dark">4. Orçamento Detalhado</h3>
+            <p>Subtotal Calagem: <strong id="rep-orc-calc">--</strong></p>
+            <p>Subtotal Adubação: <strong id="rep-orc-adub">--</strong></p>
+            <p class="text-sm font-black text-agro-dark pt-1 border-t border-agro-forest/20">Total: <span id="rep-orc-total">--</span> (<span id="rep-orc-ha">--</span>)</p>
+            <p id="rep-estoque-resumo" class="text-[11px] text-gray-700">--</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
+          <h3 class="text-xs font-extrabold uppercase text-gray-500 mb-2">Resumo Técnico (Pronto para WhatsApp)</h3>
+          <p id="laudo-texto" class="text-xs sm:text-sm text-gray-800 leading-relaxed font-medium select-all">--</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ABA 5: BASE DE CULTURAS (12 CULTURAS)
+    ============================================================ -->
+    <section id="panel-culturas" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black text-agro-dark">Base de Culturas (Boletim 100 & 200)</h2>
+          <p class="text-sm text-gray-600">12 culturas pré-carregadas prontas para uso em todo o Brasil, com cadastro simplificado.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="busca-tabela-culturas" oninput="renderizarTabelaCulturas()" placeholder="Filtrar cultura..." class="rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold outline-none focus:border-agro-forest" />
+          <button onclick="confirmarRestaurarCulturas()" class="px-3.5 py-2 rounded-xl bg-white border border-gray-300 hover:bg-gray-50 text-xs font-bold text-gray-700 transition whitespace-nowrap">
+            Restaurar Padrões
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-agro-dark text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 font-bold">Cultura & Fitotecnia (B200)</th>
+                <th class="py-3 px-3 font-bold text-center">V2%</th>
+                <th class="py-3 px-3 font-bold">Plantio / Cobertura</th>
+                <th class="py-3 px-3 font-bold">P Resina / Mehlich</th>
+                <th class="py-3 px-3 font-bold">K (mmolc)</th>
+                <th class="py-3 px-3 font-bold text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-culturas-body" class="divide-y divide-gray-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-6">
+        <h3 class="text-base font-bold text-agro-dark mb-1">Cadastrar Nova Cultura</h3>
+        <p class="text-xs text-gray-500 mb-4">Preencha os limites de Fósforo (P) do padrão regional ativo; o sistema estima automaticamente a equivalência do outro método em segundo plano.</p>
+        <form id="form-nova-cultura" onsubmit="adicionarCultura(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">Nome da Cultura *</label>
+            <input type="text" id="nc-nome" required placeholder="Ex: SORGO" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">Meta V2 (%) *</label>
+            <input type="number" id="nc-v2" required min="10" max="100" value="65" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold outline-none focus:border-agro-forest" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">Fósforo (P) Baixo (≤ mg/dm³) *</label>
+            <input type="number" step="0.1" id="nc-p-baixo" required value="15" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold outline-none focus:border-agro-forest" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">Fósforo (P) Médio (≤ mg/dm³) *</label>
+            <input type="number" step="0.1" id="nc-p-medio" required value="40" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold outline-none focus:border-agro-forest" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-gray-600 mb-1">Adubação de Plantio *</label>
+            <input type="text" id="nc-plantio" required placeholder="Ex: NPK 08-28-16 no sulco" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-gray-600 mb-1">Adubação de Cobertura *</label>
+            <input type="text" id="nc-cobertura" required placeholder="Ex: 60 kg/ha de N em cobertura" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">Ciclo (B200)</label>
+            <input type="text" id="nc-ciclo" placeholder="Ex: 110-130 dias" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">Espaçamento (B200)</label>
+            <input type="text" id="nc-espacamento" placeholder="Ex: 0,50 m" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">Época (B200)</label>
+            <input type="text" id="nc-epoca" placeholder="Ex: Outubro a Dezembro" class="w-full rounded-xl border border-gray-300 px-3 py-2 outline-none focus:border-agro-forest" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">Antecedência Calcário (dias)</label>
+            <input type="number" id="nc-ant" value="60" min="1" max="365" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold outline-none focus:border-agro-forest" />
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-4 border border-agro-border rounded-xl overflow-hidden">
+            <button type="button" onclick="toggleAdvCultura()" class="w-full flex items-center justify-between px-3.5 py-2 bg-agro-bg font-bold text-gray-700">
+              <span>⚙️ Configurações Avançadas (K e Observação)</span>
+              <span id="arrow-adv-cult">▾</span>
+            </button>
+            <div id="adv-cult-body" class="hidden p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-3 bg-white border-t border-agro-border">
+              <div>
+                <label class="block font-semibold text-gray-600 mb-1">K Baixo (≤ mmolc)</label>
+                <input type="number" step="0.1" id="nc-k-baixo" value="1.5" class="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 font-bold" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-600 mb-1">K Médio (≤ mmolc)</label>
+                <input type="number" step="0.1" id="nc-k-medio" value="3.0" class="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 font-bold" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold text-gray-600 mb-1">Observação Técnica</label>
+                <input type="text" id="nc-obs" placeholder="Ex: Tolerante à seca" class="w-full rounded-lg border border-gray-300 px-2.5 py-1.5" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-agro-forest hover:bg-agro-dark text-white font-bold transition shadow-sm">+ Adicionar Cultura</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ABA 6: HISTÓRICO & CUSTOS
+    ============================================================ -->
+    <section id="panel-historico" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-black text-agro-dark">Histórico de Glebas & Custos Consolidados</h2>
+          <p class="text-sm text-gray-600">Acompanhe o resumo financeiro das áreas analisadas e exporte para Excel (CSV).</p>
+        </div>
+        <button onclick="exportarCSV()" class="px-4 py-2.5 rounded-xl bg-agro-forest hover:bg-agro-dark text-white text-xs font-bold shadow-sm transition self-start sm:self-auto">
+          Exportar CSV (Excel)
+        </button>
+      </div>
+
+      <!-- 4 Cards Resumo Consolidados -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+          <p class="text-xs font-bold uppercase text-gray-400">Glebas Salvas</p>
+          <p id="hist-kpi-glebas" class="text-2xl font-black text-agro-dark mt-1">0</p>
+        </div>
+        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+          <p class="text-xs font-bold uppercase text-gray-400">Área Total Analisada</p>
+          <p id="hist-kpi-area" class="text-2xl font-black text-agro-forest mt-1">0,0 ha</p>
+        </div>
+        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm p-5">
+          <p class="text-xs font-bold uppercase text-gray-400">Calcário Total</p>
+          <p id="hist-kpi-calcario" class="text-2xl font-black text-agro-dark mt-1">0,00 t</p>
+        </div>
+        <div class="agroflow-gradient-bg text-white rounded-2xl shadow-sm p-5">
+          <p class="text-xs font-bold uppercase text-emerald-100">Investimento Total</p>
+          <p id="hist-kpi-custo" class="text-2xl font-black mt-1">R$ 0,00</p>
+        </div>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-900/10 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-agro-dark text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 font-bold">Plantio</th>
+                <th class="py-3 px-4 font-bold">Gleba</th>
+                <th class="py-3 px-3 font-bold">Cultura</th>
+                <th class="py-3 px-3 font-bold text-center">Área</th>
+                <th class="py-3 px-3 font-bold text-center">V1 / V2</th>
+                <th class="py-3 px-3 font-bold text-center">NC (t/ha)</th>
+                <th class="py-3 px-3 font-bold text-right">Investimento</th>
+                <th class="py-3 px-4 font-bold text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-historico-body" class="divide-y divide-gray-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== RODAPÉ ===================== -->
+  <footer class="bg-white/90 border-t border-emerald-900/10 py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+      <span><strong class="text-agro-dark">AgroFlow System 3.0 PRO</strong> — Agricultura de Precisão, Irrigação & Gestão de Galpão</span>
+      <span>Referências: Boletim 100 / 200 (IAC) & Padrão Nacional (Embrapa / 5ª Aprox.)</span>
+    </div>
+  </footer>
+
+  <!-- ===================== TOAST CONTAINER ===================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ===================== MODAL CONFIRMAÇÃO ===================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-agro-border">
+      <h3 id="confirm-modal-title" class="text-base font-extrabold text-agro-dark">Confirmar</h3>
+      <p id="confirm-modal-msg" class="text-sm text-gray-600 mt-2">Deseja continuar?</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="fecharModalConfirmacao()" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-50">Cancelar</button>
+        <button id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-agro-forest text-white text-xs font-bold hover:bg-agro-dark">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL MOVIMENTAR ESTOQUE ===================== -->
+  <div id="estoque-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-agro-border space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-agro-dark">Movimentar Estoque</h3>
+        <p id="est-modal-item" class="text-xs font-semibold text-gray-500 mt-0.5">--</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" id="est-tipo-entrada" onclick="setTipoMovEstoque('entrada')" class="py-2 rounded-xl font-bold bg-agro-forest text-white">+ Entrada</button>
+        <button type="button" id="est-tipo-saida" onclick="setTipoMovEstoque('saida')" class="py-2 rounded-xl font-bold bg-gray-100 text-gray-700">- Saída</button>
+      </div>
+      <div class="text-xs">
+        <label class="block font-bold text-gray-600 mb-1">Quantidade (t)</label>
+        <input type="number" step="0.1" min="0.1" id="est-modal-qtd" value="5" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold outline-none focus:border-agro-forest" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="fecharModalEstoque()" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold text-gray-700">Cancelar</button>
+        <button onclick="confirmarMovEstoque()" class="px-4 py-2 rounded-xl bg-agro-forest text-white text-xs font-bold">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== JAVASCRIPT COMPLETO ===================== -->
+  <script>
+    /* ============================================================
+       1. CONSTANTES E DADOS PADRÃO (LOCALSTORAGE _v34)
+    ============================================================ */
+    const LS_SUFFIX = '_v34';
+    const KEY_CULTURAS = 'agroflow_culturas' + LS_SUFFIX;
+    const KEY_HISTORICO = 'agroflow_historico' + LS_SUFFIX;
+    const KEY_ESTOQUE = 'agroflow_estoque' + LS_SUFFIX;
+    const KEY_OS = 'agroflow_os' + LS_SUFFIX;
+    const KEY_CHUVA = 'agroflow_chuva' + LS_SUFFIX;
+
+    const CULTURAS_PADRAO = [
+      { id: 'MILHO', nome: 'MILHO', v2: 70, pResinaBaixo: 15, pResinaMedio: 40, pMehlichBaixo: 8, pMehlichMedio: 16, kBaixo: 1.5, kMedio: 3.0, plantio: 'NPK 30-90-40 no sulco', cobertura: '80 a 120 kg/ha de N (V4 a V6)', antecedenciaDias: 90, ciclo: '120-150 dias', espacamento: '0,50 a 0,80 m', epoca: 'Out-Dez (1ª) / Jan-Mar (2ª)', obs: 'Exigente em Nitrogênio e Zinco', padrao: true },
+      { id: 'SOJA', nome: 'SOJA', v2: 60, pResinaBaixo: 15, pResinaMedio: 40, pMehlichBaixo: 8, pMehlichMedio: 16, kBaixo: 1.5, kMedio: 3.0, plantio: 'NPK 00-20-20 ou 04-20-20 + inoculação', cobertura: 'KCl em V3 se necessário', antecedenciaDias: 60, ciclo: '110-135 dias', espacamento: '0,45 a 0,50 m', epoca: 'Outubro a Dezembro', obs: 'Fixação biológica de N; atenção a Co e Mo', padrao: true },
+      { id: 'CAFE', nome: 'CAFÉ', v2: 60, pResinaBaixo: 12, pResinaMedio: 30, pMehlichBaixo: 6, pMehlichMedio: 15, kBaixo: 1.5, kMedio: 3.0, plantio: 'Foco em P e matéria orgânica na cova', cobertura: 'Parcelar N e K em 3x (Out/Dez/Fev)', antecedenciaDias: 90, ciclo: 'Perene', espacamento: '3,50 x 0,70 m', epoca: 'Outubro a Fevereiro', obs: 'Cuidado com relação Ca:Mg e Enxofre', padrao: true },
+      { id: 'ALFACE', nome: 'ALFACE', v2: 80, pResinaBaixo: 25, pResinaMedio: 60, pMehlichBaixo: 15, pMehlichMedio: 35, kBaixo: 1.5, kMedio: 3.0, plantio: 'Adubação rica em P + composto orgânico', cobertura: 'N em cobertura a cada 7-10 dias', antecedenciaDias: 45, ciclo: '45-70 dias', espacamento: '0,25 x 0,25 m', epoca: 'Ano todo (cultivar adaptada)', obs: 'Sensível à acidez e deficiência de Cálcio', padrao: true },
+      { id: 'CANA', nome: 'CANA-DE-AÇÚCAR', v2: 60, pResinaBaixo: 15, pResinaMedio: 40, pMehlichBaixo: 8, pMehlichMedio: 16, kBaixo: 1.5, kMedio: 3.0, plantio: 'NPK rico em P no fundo do sulco', cobertura: 'N e K na soqueira após colheita', antecedenciaDias: 90, ciclo: '12-18 meses', espacamento: '1,40 a 1,50 m', epoca: 'Jan-Mar (18m) / Out-Nov (12m)', obs: 'Avaliar gessagem em subsuperfície', padrao: true },
+      { id: 'FEIJAO', nome: 'FEIJÃO', v2: 70, pResinaBaixo: 15, pResinaMedio: 40, pMehlichBaixo: 8, pMehlichMedio: 16, kBaixo: 1.5, kMedio: 3.0, plantio: 'NPK 04-14-08 ou 08-28-16 no sulco', cobertura: '40 a 60 kg/ha de N aos 20-25 DAE', antecedenciaDias: 60, ciclo: '75-95 dias', espacamento: '0,45 a 0,50 m', epoca: 'Águas, Seca e Inverno', obs: 'Sensível a encharcamento e Al³⁺', padrao: true },
+      { id: 'PASTAGEM', nome: 'PASTAGEM', v2: 50, pResinaBaixo: 10, pResinaMedio: 25, pMehlichBaixo: 5, pMehlichMedio: 12, kBaixo: 1.2, kMedio: 2.5, plantio: 'Fósforo na formação (Super Simples/MAP)', cobertura: 'N após pastejo no período das águas', antecedenciaDias: 60, ciclo: 'Perene', espacamento: 'A lanço / linha 0,20 m', epoca: 'Outubro a Fevereiro', obs: 'Ajustar V2 conforme exigência da forrageira', padrao: true },
+      { id: 'TOMATE', nome: 'TOMATE', v2: 80, pResinaBaixo: 25, pResinaMedio: 60, pMehlichBaixo: 15, pMehlichMedio: 35, kBaixo: 2.0, kMedio: 4.0, plantio: 'Alta dose de P + Boro no plantio', cobertura: 'Fertirrigação semanal com N, K e Ca', antecedenciaDias: 45, ciclo: '100-120 dias', espacamento: '1,00 x 0,50 m', epoca: 'Fevereiro a Outubro', obs: 'Alto risco de fundo preto sem Ca adequado', padrao: true },
+      { id: 'CITROS', nome: 'CITROS', v2: 70, pResinaBaixo: 12, pResinaMedio: 30, pMehlichBaixo: 6, pMehlichMedio: 15, kBaixo: 1.5, kMedio: 3.0, plantio: 'Fósforo e calcário no sulco de plantio', cobertura: 'Parcelar N e K em 3 a 4 aplicações/ano', antecedenciaDias: 90, ciclo: 'Perene', espacamento: '6,0 x 2,5 m', epoca: 'Outubro a Março', obs: 'Atenção a Zinco, Boro e Magnésio', padrao: true },
+      { id: 'BATATA', nome: 'BATATA', v2: 60, pResinaBaixo: 25, pResinaMedio: 60, pMehlichBaixo: 15, pMehlichMedio: 35, kBaixo: 1.5, kMedio: 3.0, plantio: 'Alta adubação NPK (04-14-08)', cobertura: 'N na amontoa (25-30 DAP)', antecedenciaDias: 60, ciclo: '90-110 dias', espacamento: '0,80 x 0,30 m', epoca: 'Águas, Seca e Inverno', obs: 'Evitar excesso de calagem (sarna comum)', padrao: true },
+      { id: 'ALGODAO', nome: 'ALGODÃO', v2: 70, pResinaBaixo: 15, pResinaMedio: 40, pMehlichBaixo: 8, pMehlichMedio: 16, kBaixo: 1.5, kMedio: 3.0, plantio: 'NPK rico em P e K + Boro', cobertura: 'Parcelar N e K aos 25 e 45 DAE', antecedenciaDias: 60, ciclo: '150-180 dias', espacamento: '0,76 a 0,90 m', epoca: 'Novembro a Janeiro', obs: 'Muito exigente em Potássio e Boro', padrao: true },
+      { id: 'TRIGO', nome: 'TRIGO', v2: 70, pResinaBaixo: 15, pResinaMedio: 40, pMehlichBaixo: 8, pMehlichMedio: 16, kBaixo: 1.5, kMedio: 3.0, plantio: 'NPK 08-28-16 na linha', cobertura: '40 a 60 kg/ha de N no perfilhamento', antecedenciaDias: 60, ciclo: '110-130 dias', espacamento: '0,17 a 0,20 m', epoca: 'Março a Maio', obs: 'Sensível ao Alumínio tóxico (Al³⁺)', padrao: true }
+    ];
+
+    const ESTOQUE_PADRAO = [
+      { id: 'EST_CALC80', nome: 'Calcário Dolomítico PRNT 80%', saldo: 50, preco: 200 },
+      { id: 'EST_NPK04', nome: 'NPK 04-20-20', saldo: 8, preco: 3100 },
+      { id: 'EST_NPK08', nome: 'NPK 08-28-16', saldo: 8, preco: 3400 },
+      { id: 'EST_NPK20', nome: 'NPK 20-05-20', saldo: 6, preco: 3200 },
+      { id: 'EST_UREIA', nome: 'Ureia 45%', saldo: 5, preco: 3000 },
+      { id: 'EST_KCL', nome: 'KCl 60%', saldo: 4, preco: 2900 },
+      { id: 'EST_MAP', nome: 'MAP', saldo: 5, preco: 3800 }
+    ];
+
+    /* ============================================================
+       2. ESTADO GLOBAL
+    ============================================================ */
+    let culturas = [];
+    let historico = [];
+    let estoque = [];
+    let ordensServico = [];
+    let chuvas = {};
+
+    let regiaoAtual = 'sp';
+    let currentUnit = 'mmolc';
+    let unidadeManual = false;
+    let culturaSelecionadaId = 'MILHO';
+    let ultimoCalculo = null;
+
+    let confirmCallback = null;
+    let estModalId = null;
+    let estModalTipo = 'entrada';
+
+    /* ============================================================
+       3. UTILITÁRIOS
+    ============================================================ */
+    const $ = id => document.getElementById(id);
+    const setText = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+    const normStr = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const numVal = id => { const el = $(id); return el ? Math.max(0, parseFloat(el.value) || 0) : 0; };
+
+    function fmtNum(val, dec = 2) {
+      if (isNaN(val) || !isFinite(val)) return '0';
+      return val.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function fmtInt(val) {
+      if (isNaN(val) || !isFinite(val)) return '0';
+      return Math.round(val).toLocaleString('pt-BR');
+    }
+    function fmtMoeda(val) {
+      if (isNaN(val) || !isFinite(val)) return 'R$ 0,00';
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    function fmtDataBR(iso) {
+      if (!iso) return '--/--/----';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+    function isoLocal(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function subtrairDias(iso, dias) {
+      if (!iso) return '--/--/----';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() - dias);
+      return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+    }
+
+    function parsePrecoBR(str) {
+      if (str === null || str === undefined) return 0;
+      let s = String(str).replace(/R\$/gi, '').replace(/\s+/g, '').trim();
+      if (!s) return 0;
+      const temPonto = s.includes('.');
+      const temVirgula = s.includes(',');
+      if (temPonto && temVirgula) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      } else if (temVirgula) {
+        const partes = s.split(',');
+        if (partes.length === 2 && partes[1].length === 3) {
+          s = partes.join('');
+        } else {
+          s = s.replace(',', '.');
+        }
+      } else if (temPonto) {
+        const partes = s.split('.');
+        if (partes.length > 2 || (partes.length === 2 && partes[1].length === 3)) {
+          s = partes.join('');
+        }
+      }
+      const n = parseFloat(s);
+      return isNaN(n) || !isFinite(n) ? 0 : Math.max(0, n);
+    }
+    const precoVal = id => { const el = $(id); return el ? parsePrecoBR(el.value) : 0; };
+
+    function showToast(msg, type = 'success') {
+      const box = $('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-red-700 text-white' : type === 'info' ? 'bg-flow-blue text-white' : 'bg-agro-dark text-white';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold transition-all duration-300 ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    function copiarTexto(texto, msgSucesso = 'Copiado!') {
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msgSucesso);
+      } catch (e) {
+        showToast('Não foi possível copiar automaticamente.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ============================================================
+       4. PERSISTÊNCIA LOCALSTORAGE
+    ============================================================ */
+    function carregarLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+    function salvarLS(key, data) {
+      try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+    }
+
+    /* ============================================================
+       5. NAVEGAÇÃO E MODAIS
+    ============================================================ */
+    function switchTab(tab) {
+      const tabs = ['solo', 'irrigacao', 'galpao', 'relatorio', 'culturas', 'historico'];
+      tabs.forEach(t => {
+        const p = $(`panel-${t}`);
+        const b = $(`tab-btn-${t}`);
+        if (t === tab) {
+          p.classList.remove('hidden');
+          b.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-[#16512B] text-white shadow-sm';
+        } else {
+          p.classList.add('hidden');
+          b.className = 'tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all text-gray-600 hover:bg-gray-100';
+        }
+      });
+      if (tab === 'galpao') preencherQtdOS();
+    }
+
+    function abrirModalConfirmacao(titulo, msg, cb) {
+      setText('confirm-modal-title', titulo);
+      setText('confirm-modal-msg', msg);
+      confirmCallback = cb;
+      $('confirm-modal').classList.remove('hidden');
+      $('confirm-modal').classList.add('flex');
+    }
+    function fecharModalConfirmacao() {
+      $('confirm-modal').classList.add('hidden');
+      $('confirm-modal').classList.remove('flex');
+      confirmCallback = null;
+    }
+    $('confirm-modal-ok').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      fecharModalConfirmacao();
+    });
+
+    /* ============================================================
+       6. MAPA DO BRASIL, UNIDADES & CONFIGURAÇÕES AVANÇADAS
+    ============================================================ */
+    function selecionarRegiao(regiao) {
+      regiaoAtual = regiao;
+      unidadeManual = false;
+      $('adv-extrator-p').value = 'auto';
+
+      const btnSP = $('btn-regiao-sp');
+      const btnNac = $('btn-regiao-nacional');
+      const pillSP = $('pill-ativo-sp');
+      const pillNac = $('pill-ativo-nacional');
+      const mapSP = $('map-br-sp');
+      const mapNac = $('map-br-nacional');
+
+      if (regiao === 'sp') {
+        btnSP.className = 'text-left px-4 py-3.5 rounded-2xl border-2 border-[#1B6B3A] bg-emerald-50/60 transition flex items-center gap-3';
+        btnNac.className = 'text-left px-4 py-3.5 rounded-2xl border-2 border-gray-200 bg-white hover:border-flow-cyan transition flex items-center gap-3';
+        pillSP.classList.remove('hidden');
+        pillNac.classList.add('hidden');
+        mapSP.setAttribute('fill', '#1B6B3A');
+        mapNac.setAttribute('fill', '#7AC5E4');
+        setUnit('mmolc', true, false);
+      } else {
+        btnNac.className = 'text-left px-4 py-3.5 rounded-2xl border-2 border-[#1560A8] bg-sky-50/70 transition flex items-center gap-3';
+        btnSP.className = 'text-left px-4 py-3.5 rounded-2xl border-2 border-gray-200 bg-white hover:border-[#1B6B3A] transition flex items-center gap-3';
+        pillNac.classList.remove('hidden');
+        pillSP.classList.add('hidden');
+        mapNac.setAttribute('fill', '#1560A8');
+        mapSP.setAttribute('fill', '#7AB648');
+        setUnit('cmolc', true, false);
+      }
+      atualizarSeloManual();
+    }
+
+    function setUnit(unit, converter = true, isManual = false) {
+      if (isManual) unidadeManual = true;
+      if (converter && unit !== currentUnit) {
+        const fator = unit === 'cmolc' ? 0.1 : 10;
+        ['input-k', 'input-ca', 'input-mg', 'input-hal', 'input-al'].forEach(id => {
+          const el = $(id);
+          if (el && el.value !== '') el.value = +(parseFloat(el.value) * fator).toFixed(3);
+        });
+      }
+      currentUnit = unit;
+      const uTxt = unit === 'mmolc' ? 'mmolc/dm³' : 'cmolc/dm³';
+      setText('label-unidade-atual', uTxt);
+      document.querySelectorAll('.unit-label').forEach(el => el.textContent = uTxt);
+
+      if (unit === 'mmolc') {
+        $('unit-btn-mmolc').className = 'py-1.5 rounded-md font-bold bg-agro-forest text-white';
+        $('unit-btn-cmolc').className = 'py-1.5 rounded-md font-bold text-gray-600';
+      } else {
+        $('unit-btn-cmolc').className = 'py-1.5 rounded-md font-bold bg-flow-blue text-white';
+        $('unit-btn-mmolc').className = 'py-1.5 rounded-md font-bold text-gray-600';
+      }
+      atualizarSeloManual();
+      recalcularTudo();
+    }
+
+    function atualizarSeloManual() {
+      const extOverride = $('adv-extrator-p').value !== 'auto';
+      const badge = $('badge-manual-solo');
+      if (extOverride || unidadeManual) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    function toggleConfigAvancadasSolo() {
+      const body = $('adv-solo-body');
+      const hidden = body.classList.toggle('hidden');
+      setText('arrow-adv-solo', hidden ? '▾' : '▴');
+    }
+
+    function toggleAdvCultura() {
+      const body = $('adv-cult-body');
+      const hidden = body.classList.toggle('hidden');
+      setText('arrow-adv-cult', hidden ? '▾' : '▴');
+    }
+
+    /* ============================================================
+       7. AUTOCOMPLETE DE CULTURAS
+    ============================================================ */
+    function renderizarDropdownCulturas(filtro = '') {
+      const dd = $('cultura-dropdown');
+      const q = normStr(filtro);
+      const filtradas = culturas.filter(c => !q || normStr(c.nome).includes(q));
+      if (!filtradas.length) {
+        dd.innerHTML = '<div class="px-3.5 py-3 text-xs text-gray-400">Nenhuma cultura encontrada.</div>';
+        return;
+      }
+      dd.innerHTML = filtradas.map(c => `
+        <button type="button" onclick="selecionarCultura('${c.id}')" class="w-full text-left px-3.5 py-2.5 hover:bg-agro-mint/60 flex items-center justify-between transition ${c.id === culturaSelecionadaId ? 'bg-agro-mint/40' : ''}">
+          <span class="text-xs font-bold text-agro-dark">${c.nome}</span>
+          <span class="text-[11px] font-semibold text-gray-500">V2: ${c.v2}%</span>
+        </button>
+      `).join('');
+    }
+
+    function abrirListaCulturas(mostrarTodas = false) {
+      const val = mostrarTodas ? '' : $('input-cultura-search').value;
+      renderizarDropdownCulturas(val);
+      $('cultura-dropdown').classList.remove('hidden');
+    }
+
+    function toggleListaCulturas() {
+      const dd = $('cultura-dropdown');
+      if (dd.classList.contains('hidden')) abrirListaCulturas(true);
+      else dd.classList.add('hidden');
+    }
+
+    function selecionarCultura(id) {
+      const c = culturas.find(x => x.id === id);
+      if (!c) return;
+      culturaSelecionadaId = c.id;
+      $('input-cultura-search').value = c.nome;
+      $('cultura-dropdown').classList.add('hidden');
+      recalcularTudo();
+    }
+
+    document.addEventListener('click', e => {
+      const wrap = $('cultura-autocomplete-wrap');
+      if (wrap && !wrap.contains(e.target)) $('cultura-dropdown').classList.add('hidden');
+    });
+
+    /* ============================================================
+       8. MOTOR DE CÁLCULO AGRONÔMICO & FINANCEIRO
+    ============================================================ */
+    function classificarNutriente(val, limBaixo, limMedio) {
+      if (val <= limBaixo) return { label: 'BAIXO', cls: 'bg-red-100 text-red-800' };
+      if (val <= limMedio) return { label: 'MÉDIO', cls: 'bg-amber-100 text-amber-800' };
+      return { label: 'BOM / ALTO', cls: 'bg-emerald-100 text-emerald-800' };
+    }
+
+    function recalcularTudo() {
+      const cultura = culturas.find(c => c.id === culturaSelecionadaId) || culturas[0];
+      if (!cultura) return;
+
+      const gleba = ($('input-gleba').value || 'SEM NOME').trim();
+      const areaHa = Math.max(0.1, numVal('input-area') || 1);
+      const dataPlantio = $('input-data').value;
+
+      const P = numVal('input-p');
+      const K = numVal('input-k');
+      const Ca = numVal('input-ca');
+      const Mg = numVal('input-mg');
+      const HAl = numVal('input-hal');
+      const Al = numVal('input-al');
+      const PRNT = Math.max(1, numVal('input-prnt') || 80);
+
+      const extConfig = $('adv-extrator-p').value;
+      const extratorP = extConfig === 'auto' ? (regiaoAtual === 'sp' ? 'resina' : 'mehlich') : extConfig;
+      const pBaixo = extratorP === 'resina' ? cultura.pResinaBaixo : cultura.pMehlichBaixo;
+      const pMedio = extratorP === 'resina' ? cultura.pResinaMedio : cultura.pMehlichMedio;
+      const extratorNome = extratorP === 'resina' ? 'P-Resina (IAC)' : 'P-Mehlich-1 (Nacional)';
+
+      const SB = K + Ca + Mg;
+      const CTC = SB + HAl;
+      const V1 = CTC > 0 ? (SB / CTC) * 100 : 0;
+      const V2 = cultura.v2;
+
+      let NC = 0;
+      if (V2 > V1 && CTC > 0) {
+        NC = currentUnit === 'mmolc' ? ((V2 - V1) * CTC) / (10 * PRNT) : ((V2 - V1) * CTC) / PRNT;
+      }
+      const totalCalcarioT = NC * areaHa;
+
+      const kMmolc = currentUnit === 'cmolc' ? K * 10 : K;
+      const classP = classificarNutriente(P, pBaixo, pMedio);
+      const classK = classificarNutriente(kMmolc, cultura.kBaixo, cultura.kMedio);
+
+      const dataLimite = subtrairDias(dataPlantio, cultura.antecedenciaDias);
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      let vencido = false;
+      if (dataPlantio && NC > 0) {
+        const dtLim = new Date(dataPlantio + 'T00:00:00');
+        dtLim.setDate(dtLim.getDate() - cultura.antecedenciaDias);
+        vencido = dtLim < hoje;
+      }
+
+      const precoCalc = precoVal('orc-preco-calcario');
+      const doseAduboKgHa = numVal('orc-dose-adubo');
+      const precoAdubo = precoVal('orc-preco-adubo');
+      const totalAduboT = (doseAduboKgHa * areaHa) / 1000;
+      const custoCalcario = totalCalcarioT * precoCalc;
+      const custoCalcarioHa = custoCalcario / areaHa;
+      const custoAdubo = totalAduboT * precoAdubo;
+      const investimentoTotal = custoCalcario + custoAdubo;
+      const custoPorHa = investimentoTotal / areaHa;
+      const somenteCalagem = doseAduboKgHa <= 0 || custoAdubo <= 0;
+
+      const Kc = numVal('input-kc');
+      const ETo = numVal('input-eto');
+      const Efic = Math.min(100, Math.max(10, numVal('input-efic') || 100));
+      const ETc = ETo * Kc;
+      const laminaBruta = ETc / (Efic / 100);
+      const volumeLHa = laminaBruta * 10000;
+      const volumeM3Area = (laminaBruta * areaHa * 10);
+
+      // Faixa Gleba Ativa
+      setText('strip-gleba', gleba);
+      setText('strip-area', `${fmtNum(areaHa, 1)} ha`);
+      setText('strip-cultura', cultura.nome);
+      setText('strip-v1v2', `${fmtNum(V1, 1)}% / ${V2}%`);
+      setText('strip-nc', `${fmtNum(NC, 2)} t/ha`);
+      setText('irrig-gleba-titulo', gleba);
+
+      const badgeCard = $('badge-padrao-card');
+      if (regiaoAtual === 'sp') {
+        badgeCard.textContent = 'IAC (SP)';
+        badgeCard.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-agro-mint text-agro-dark';
+      } else {
+        badgeCard.textContent = 'Nacional';
+        badgeCard.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-flow-sky text-flow-deep';
+      }
+      setText('cultura-selecionada-info', `Selecionada: ${cultura.nome} • Meta V2: ${cultura.v2}%`);
+
+      // KPIs Solo
+      setText('kpi-sb', fmtNum(SB, 1));
+      setText('kpi-ctc', fmtNum(CTC, 1));
+      setText('kpi-v1', `${fmtNum(V1, 1)}%`);
+      setText('kpi-v2', `${V2}%`);
+      $('kpi-nc').innerHTML = `${fmtNum(NC, 2)} <span class="text-sm font-semibold">t/ha</span>`;
+      setText('kpi-nc-total', `Total: ${fmtNum(totalCalcarioT, 2)} t`);
+
+      // Barra V1 vs V2
+      setText('bar-v1-text', `${fmtNum(V1, 1)}%`);
+      setText('bar-v2-text', `${V2}%`);
+      $('bar-v1-fill').style.width = `${Math.min(100, Math.max(0, V1))}%`;
+      $('bar-v2-marker').style.left = `calc(${Math.min(100, Math.max(0, V2))}% - 2px)`;
+      const elLim = $('kpi-data-limite');
+      elLim.textContent = vencido ? `${dataLimite} (prazo vencido)` : dataLimite;
+      elLim.className = vencido
+        ? 'font-bold text-red-700 bg-red-100 px-2.5 py-1 rounded-lg'
+        : 'font-bold text-agro-dark bg-agro-mint px-2.5 py-1 rounded-lg';
+
+      const stBadge = $('status-calagem-badge');
+      stBadge.textContent = NC > 0 ? 'Calagem Necessária' : 'Saturação Adequada';
+      stBadge.className = NC > 0
+        ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
+        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+
+      atualizarGraficoCTC(K, Ca, Mg, HAl, CTC);
+
+      const uStr = currentUnit === 'mmolc' ? 'mmolc/dm³' : 'cmolc/dm³';
+      setText('rec-cultura-badge', cultura.nome);
+      $('interp-p-val').innerHTML = `${fmtNum(P, 1)} <span class="text-xs font-normal text-gray-500">mg/dm³</span>`;
+      $('interp-p-badge').textContent = classP.label;
+      $('interp-p-badge').className = `px-3 py-1 rounded-full text-xs font-extrabold ${classP.cls}`;
+      $('interp-k-val').innerHTML = `${fmtNum(K, 1)} <span class="unit-label text-xs font-normal text-gray-500">${uStr}</span>`;
+      $('interp-k-badge').textContent = classK.label;
+      $('interp-k-badge').className = `px-3 py-1 rounded-full text-xs font-extrabold ${classK.cls}`;
+
+      setText('rec-plantio', cultura.plantio);
+      setText('rec-cobertura', cultura.cobertura);
+      setText('rec-ciclo', cultura.ciclo);
+      setText('rec-espacamento', cultura.espacamento);
+      setText('rec-epoca', cultura.epoca);
+      setText('rec-obs', cultura.obs);
+
+      // Orçamento Passo 3
+      setText('orc-calc-resumo', `Total necessário: ${fmtNum(totalCalcarioT, 2)} t (${fmtNum(NC, 2)} t/ha × ${fmtNum(areaHa, 1)} ha)`);
+      setText('orc-sub-calcario', fmtMoeda(custoCalcario));
+      setText('orc-sub-calcario-ha', `${fmtMoeda(custoCalcarioHa)}/ha`);
+      setText('orc-adub-ton', doseAduboKgHa > 0 ? `Total adubo: ${fmtNum(totalAduboT, 2)} t` : 'Adubação não incluída');
+      setText('orc-sub-adubo', doseAduboKgHa > 0 ? fmtMoeda(custoAdubo) : 'Não incluída (R$ 0,00)');
+      setText('orc-res-label', somenteCalagem ? 'Investimento Total (Somente Calagem)' : 'Investimento Total Estimado');
+      setText('orc-res-total', fmtMoeda(investimentoTotal));
+      setText('orc-res-ha', `${fmtMoeda(custoPorHa)}/ha`);
+
+      // Irrigação
+      $('irrig-etc').innerHTML = `${fmtNum(ETc, 2)} <span class="text-xs font-semibold">mm/d</span>`;
+      $('irrig-lamina').innerHTML = `${fmtNum(laminaBruta, 2)} <span class="text-xs font-semibold">mm/d</span>`;
+      $('irrig-volume').innerHTML = `${fmtInt(volumeLHa)} <span class="text-[11px] font-semibold">L/ha</span>`;
+      setText('irrig-m3-total', `${fmtNum(volumeM3Area, 1)} m³/dia na área`);
+
+      const pluvStatus = atualizarChuva(gleba, ETc, Efic);
+      const resumoEstoque = atualizarChecagemEstoque(totalCalcarioT, totalAduboT, gleba);
+
+      // Relatório Final Unificado
+      setText('rep-cabecalho-meta', `Gleba: ${gleba.toUpperCase()} • Cultura: ${cultura.nome} • Área: ${fmtNum(areaHa, 1)} ha • Plantio: ${fmtDataBR(dataPlantio)}`);
+      setText('rep-sb', `${fmtNum(SB, 1)} ${uStr}`);
+      setText('rep-ctc', `${fmtNum(CTC, 1)} ${uStr}`);
+      setText('rep-v1', `${fmtNum(V1, 1)}%`);
+      setText('rep-v2', `${V2}%`);
+      setText('rep-nc', `${fmtNum(NC, 2)} t/ha (Total: ${fmtNum(totalCalcarioT, 2)} t • PRNT ${PRNT}%)`);
+      setText('rep-prazo', vencido ? `${dataLimite} (PRAZO VENCIDO)` : `${dataLimite} (${cultura.antecedenciaDias} dias antes)`);
+      setText('rep-extrator-nota', `Nota técnica: Fósforo interpretado pelo método ${extratorNome} | Unidade: ${uStr}.`);
+
+      setText('rep-p', `${fmtNum(P, 1)} mg/dm³ (${classP.label})`);
+      setText('rep-k', `${fmtNum(K, 1)} ${uStr} (${classK.label})`);
+      setText('rep-plantio', cultura.plantio);
+      setText('rep-cobertura', cultura.cobertura);
+      setText('rep-b200', `Ciclo ${cultura.ciclo} | Espaçamento ${cultura.espacamento} | Época: ${cultura.epoca}`);
+
+      setText('rep-etc', `${fmtNum(ETc, 2)} mm/dia`);
+      setText('rep-lamina', `${fmtNum(laminaBruta, 2)} mm/dia (Efic. ${Efic}%)`);
+      setText('rep-volume', `${fmtInt(volumeLHa)} L/ha/dia (${fmtNum(volumeM3Area, 1)} m³/dia total)`);
+      setText('rep-pluv', pluvStatus);
+
+      setText('rep-orc-calc', `${fmtMoeda(custoCalcario)} (${fmtNum(totalCalcarioT, 2)} t)`);
+      setText('rep-orc-adub', doseAduboKgHa > 0 ? `${fmtMoeda(custoAdubo)} (${fmtNum(totalAduboT, 2)} t)` : 'Não incluída');
+      setText('rep-orc-total', somenteCalagem ? `${fmtMoeda(investimentoTotal)} (Somente Calagem)` : fmtMoeda(investimentoTotal));
+      setText('rep-orc-ha', `${fmtMoeda(custoPorHa)}/ha`);
+      setText('rep-estoque-resumo', resumoEstoque);
+
+      const textoWpp = `[AGROFLOW 3.0 PRO] Gleba ${gleba} (${fmtNum(areaHa, 1)} ha) — ${cultura.nome} | Plantio: ${fmtDataBR(dataPlantio)}. Solo (${extratorNome}): V1 ${fmtNum(V1, 1)}% (Meta V2: ${V2}%) | Calagem: ${fmtNum(NC, 2)} t/ha (Total: ${fmtNum(totalCalcarioT, 2)} t até ${dataLimite}${vencido ? ' - PRAZO VENCIDO' : ''}). P: ${fmtNum(P, 1)} (${classP.label}) | K: ${fmtNum(K, 1)} (${classK.label}). Orçamento: Calcário ${fmtMoeda(custoCalcario)}${doseAduboKgHa > 0 ? ` + Adubo ${fmtMoeda(custoAdubo)}` : ''} = Total ${fmtMoeda(investimentoTotal)} (${fmtMoeda(custoPorHa)}/ha). Irrigação: ETc ${fmtNum(ETc, 2)} mm/dia (${fmtInt(volumeLHa)} L/ha/dia).`;
+      setText('laudo-texto', textoWpp);
+
+      ultimoCalculo = {
+        id: Date.now(), dataPlantio, gleba, areaHa, culturaId: cultura.id, culturaNome: cultura.nome,
+        regiao: regiaoAtual, unidade: currentUnit, P, K, Ca, Mg, HAl, Al, PRNT,
+        Kc, ETo, Efic, precoCalc, doseAduboKgHa, precoAdubo,
+        SB, CTC, V1, V2, NC, totalCalcarioT, totalAduboT, custoCalcario, custoAdubo, investimentoTotal, ETc, laminaBruta, volumeLHa
+      };
+    }
+
+    function atualizarGraficoCTC(K, Ca, Mg, HAl, CTC) {
+      setText('donut-ctc-val', fmtNum(CTC, 1));
+      const items = [
+        { label: 'Ca²⁺', val: Ca, color: '#14562F' },
+        { label: 'Mg²⁺', val: Mg, color: '#2D6A4F' },
+        { label: 'K⁺', val: K, color: '#7AB648' },
+        { label: 'H+Al', val: HAl, color: '#D97706' }
+      ];
+      let offset = 0;
+      let circles = '<circle cx="18" cy="18" r="15.9155" fill="none" stroke="#E5E7EB" stroke-width="4.2"></circle>';
+      let legend = '';
+      items.forEach(it => {
+        const pct = CTC > 0 ? (it.val / CTC) * 100 : 0;
+        if (pct > 0) {
+          circles += `<circle cx="18" cy="18" r="15.9155" fill="none" stroke="${it.color}" stroke-width="4.2" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${-offset}"></circle>`;
+          offset += pct;
+        }
+        legend += `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.color}"></span>
+              <span class="font-semibold text-gray-700">${it.label}</span>
+            </div>
+            <span class="font-bold text-gray-800">${fmtNum(pct, 1)}%</span>
+          </div>`;
+      });
+      $('ctc-donut-svg').innerHTML = circles;
+      $('ctc-legend').innerHTML = legend;
+    }
+
+    /* ============================================================
+       9. PLUVIÔMETRO & BALANÇO HÍDRICO
+    ============================================================ */
+    function registrarChuva() {
+      const d = $('pluv-data').value;
+      const gleba = ($('input-gleba').value || 'SEM NOME').trim();
+      if (!d || d > isoLocal(new Date())) {
+        showToast('Escolha uma data válida até hoje.', 'error');
+        return;
+      }
+      const lista = (chuvas[gleba] || []).filter(r => r.d !== d);
+      lista.push({ d, chuva: numVal('pluv-chuva'), irrig: numVal('pluv-irrig') });
+      chuvas[gleba] = lista.sort((a, b) => a.d.localeCompare(b.d));
+      salvarLS(KEY_CHUVA, chuvas);
+      $('pluv-chuva').value = '';
+      $('pluv-irrig').value = '';
+      recalcularTudo();
+      showToast('Registro diário salvo no pluviômetro!');
+    }
+
+    function atualizarChuva(gleba, ETc, Efic) {
+      const lista = chuvas[gleba] || [];
+      const cad = Math.max(5, numVal('pluv-cad') || 50);
+      const lim = Math.min(Math.max(1, numVal('pluv-lim') || 25), cad);
+      let falta = 0;
+      if (lista.length) {
+        const hoje = isoLocal(new Date());
+        for (let d = new Date(lista[0].d + 'T12:00:00'); isoLocal(d) <= hoje; d.setDate(d.getDate() + 1)) {
+          const r = lista.find(x => x.d === isoLocal(d)) || { chuva: 0, irrig: 0 };
+          falta = Math.min(cad, Math.max(0, falta + ETc - r.chuva - (r.irrig * Efic / 100)));
+        }
+      }
+      let status = 'Registre a primeira chuva';
+      if (lista.length) {
+        if (falta >= lim) status = `Irrigar agora: ${fmtNum(falta / (Efic / 100), 1)} mm`;
+        else if (ETc > 0) status = `Pode esperar ~${Math.ceil((lim - falta) / ETc)} dia(s)`;
+        else status = 'Solo abastecido';
+      }
+      const pct = Math.max(0, Math.min(100, 100 - (falta / cad) * 100));
+      setText('pluv-status', status);
+      setText('pluv-detalhe', lista.length
+        ? `Déficit atual: ${fmtNum(falta, 1)} mm de ${fmtNum(cad, 0)} mm. Dias sem lançamento contam como sem chuva.`
+        : 'O cálculo considera o solo cheio no primeiro dia registrado.');
+      $('pluv-nivel').style.height = `${pct}%`;
+      setText('pluv-pct-texto', `${fmtInt(pct)}% cheio`);
+
+      const ul = $('pluv-lista');
+      ul.innerHTML = lista.length
+        ? lista.slice(-5).reverse().map(r => `<li class="flex justify-between px-3 py-1.5 rounded-lg bg-agro-bg"><strong>${fmtDataBR(r.d)}</strong><span>Chuva: ${fmtNum(r.chuva, 1)} mm • Irrig.: ${fmtNum(r.irrig, 1)} mm</span></li>`).join('')
+        : '<li class="text-gray-400">Nenhum registro para esta gleba ainda.</li>';
+      return status;
+    }
+
+    /* ============================================================
+       10. GALPÃO, LISTA DE COMPRAS & ORDENS DE SERVIÇO (OS)
+    ============================================================ */
+    function puxarPrecoGalpao(tipo) {
+      const item = tipo === 'calcario'
+        ? (estoque.find(i => normStr(i.nome).includes('calcario')) || estoque[0])
+        : (estoque.find(i => normStr(i.nome).includes('npk')) || estoque[2] || estoque[0]);
+      if (!item) return;
+      if (tipo === 'calcario') $('orc-preco-calcario').value = String(item.preco);
+      else $('orc-preco-adubo').value = String(item.preco);
+      recalcularTudo();
+      showToast(`Preço de "${item.nome}" (${fmtMoeda(item.preco)}/t) aplicado!`, 'info');
+    }
+
+    function atualizarChecagemEstoque(necCalc, necAdubo, gleba) {
+      const saldoCalc = estoque.filter(i => normStr(i.nome).includes('calcario')).reduce((s, i) => s + i.saldo, 0);
+      const saldoAdub = estoque.filter(i => normStr(i.nome).includes('npk')).reduce((s, i) => s + i.saldo, 0);
+
+      const faltaCalc = Math.max(0, necCalc - saldoCalc);
+      const faltaAdub = Math.max(0, necAdubo - saldoAdub);
+
+      const elCalc = $('check-est-calcario');
+      if (faltaCalc > 0) {
+        elCalc.textContent = `Calcário: faltam ${fmtNum(faltaCalc, 2)} t no Galpão`;
+        elCalc.className = 'p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 font-semibold';
+      } else {
+        elCalc.textContent = `Calcário: saldo OK (${fmtNum(saldoCalc, 1)} t disponíveis)`;
+        elCalc.className = 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 font-semibold';
+      }
+
+      const elAdub = $('check-est-adubo');
+      if (necAdubo <= 0) {
+        elAdub.textContent = 'Adubo: não incluído no orçamento';
+        elAdub.className = 'p-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 font-semibold';
+      } else if (faltaAdub > 0) {
+        elAdub.textContent = `Adubo (NPK): faltam ${fmtNum(faltaAdub, 2)} t no Galpão`;
+        elAdub.className = 'p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 font-semibold';
+      } else {
+        elAdub.textContent = `Adubo (NPK): saldo OK (${fmtNum(saldoAdub, 1)} t disponíveis)`;
+        elAdub.className = 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 font-semibold';
+      }
+
+      const boxCompras = $('lista-compras-box');
+      const faltas = [];
+      if (faltaCalc > 0) faltas.push(`• Calcário: comprar ${fmtNum(faltaCalc, 2)} t`);
+      if (faltaAdub > 0) faltas.push(`• Adubo NPK: comprar ${fmtNum(faltaAdub, 2)} t`);
+      if (faltas.length) {
+        boxCompras.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold space-y-1"><p>Para atender a Gleba <strong>${gleba}</strong>:</p>${faltas.map(f => `<p>${f}</p>`).join('')}</div>`;
+      } else {
+        boxCompras.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold">Estoque do Galpão suficiente para atender 100% da Gleba <strong>${gleba}</strong>.</div>`;
+      }
+      return faltas.length ? `Pendência de compra: ${faltas.join(' ')}` : 'Galpão: estoque suficiente para a gleba.';
+    }
+
+    function copiarCotacaoWhatsApp() {
+      const txt = $('lista-compras-box').textContent.trim();
+      copiarTexto(`[COTAÇÃO AGROFLOW] ${txt}`, 'Lista de cotação copiada!');
+    }
+
+    function renderizarEstoque() {
+      const tbody = $('tabela-estoque-body');
+      tbody.innerHTML = estoque.map(item => `
+        <tr class="hover:bg-agro-bg/60">
+          <td class="py-3 px-4 font-bold text-gray-800">${item.nome}</td>
+          <td class="py-3 px-3 text-right font-extrabold ${item.saldo <= 2 ? 'text-red-600' : 'text-agro-dark'}">${fmtNum(item.saldo, 2)}</td>
+          <td class="py-3 px-3 text-right font-semibold text-gray-600">${fmtMoeda(item.preco)}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="abrirModalEstoque('${item.id}')" class="px-2.5 py-1 rounded-lg bg-agro-mint text-agro-dark font-bold hover:bg-agro-forest hover:text-white transition">± Saldo</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const sel = $('os-insumo');
+      if (sel) sel.innerHTML = estoque.map(i => `<option value="${i.id}">${i.nome} (${fmtNum(i.saldo, 1)} t)</option>`).join('');
+    }
+
+    function adicionarInsumo(e) {
+      e.preventDefault();
+      const nome = $('est-novo-nome').value.trim();
+      if (!nome) return;
+      estoque.push({
+        id: 'EST_' + Date.now(),
+        nome,
+        saldo: numVal('est-novo-saldo'),
+        preco: precoVal('est-novo-preco')
+      });
+      salvarLS(KEY_ESTOQUE, estoque);
+      renderizarEstoque();
+      recalcularTudo();
+      e.target.reset();
+      showToast(`Insumo "${nome}" adicionado ao Galpão!`);
+    }
+
+    function abrirModalEstoque(id) {
+      const it = estoque.find(x => x.id === id);
+      if (!it) return;
+      estModalId = id;
+      setText('est-modal-item', `${it.nome} (Saldo atual: ${fmtNum(it.saldo, 2)} t)`);
+      setTipoMovEstoque('entrada');
+      $('estoque-modal').classList.remove('hidden');
+      $('estoque-modal').classList.add('flex');
+    }
+    function fecharModalEstoque() {
+      $('estoque-modal').classList.add('hidden');
+      $('estoque-modal').classList.remove('flex');
+    }
+    function setTipoMovEstoque(tipo) {
+      estModalTipo = tipo;
+      $('est-tipo-entrada').className = tipo === 'entrada' ? 'py-2 rounded-xl font-bold bg-agro-forest text-white' : 'py-2 rounded-xl font-bold bg-gray-100 text-gray-700';
+      $('est-tipo-saida').className = tipo === 'saida' ? 'py-2 rounded-xl font-bold bg-red-600 text-white' : 'py-2 rounded-xl font-bold bg-gray-100 text-gray-700';
+    }
+    function confirmarMovEstoque() {
+      const it = estoque.find(x => x.id === estModalId);
+      if (!it) return;
+      const qtd = numVal('est-modal-qtd');
+      it.saldo = estModalTipo === 'entrada' ? it.saldo + qtd : Math.max(0, it.saldo - qtd);
+      salvarLS(KEY_ESTOQUE, estoque);
+      renderizarEstoque();
+      recalcularTudo();
+      fecharModalEstoque();
+      showToast('Saldo atualizado no Galpão!');
+    }
+
+    function preencherQtdOS() {
+      if (!ultimoCalculo) return;
+      const op = $('os-operacao').value;
+      if (op.includes('Calagem')) $('os-qtd').value = ultimoCalculo.totalCalcarioT.toFixed(2);
+      else $('os-qtd').value = Math.max(0.1, ultimoCalculo.totalAduboT).toFixed(2);
+    }
+
+    function emitirOS(e) {
+      e.preventDefault();
+      const ins = estoque.find(i => i.id === $('os-insumo').value);
+      if (!ins || !ultimoCalculo) return;
+      ordensServico.unshift({
+        id: Date.now(),
+        gleba: ultimoCalculo.gleba,
+        cultura: ultimoCalculo.culturaNome,
+        areaHa: ultimoCalculo.areaHa,
+        operador: $('os-operador').value.trim(),
+        maquina: $('os-maquina').value.trim(),
+        operacao: $('os-operacao').value,
+        insumoId: ins.id,
+        insumoNome: ins.nome,
+        qtd: numVal('os-qtd'),
+        concluida: false
+      });
+      salvarLS(KEY_OS, ordensServico);
+      renderizarOS();
+      showToast('Ordem de Serviço emitida!');
+    }
+
+    function renderizarOS() {
+      const box = $('lista-os-box');
+      if (!ordensServico.length) {
+        box.innerHTML = '<p class="text-gray-400">Nenhuma OS emitida ainda.</p>';
+        return;
+      }
+      box.innerHTML = ordensServico.map(os => `
+        <div class="p-3.5 rounded-xl border ${os.concluida ? 'border-emerald-200 bg-emerald-50/50' : 'border-agro-border bg-agro-bg'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-agro-dark">${os.operacao} • ${os.gleba}</strong>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${os.concluida ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-100 text-amber-800'}">${os.concluida ? 'CONCLUÍDA' : 'ABERTA'}</span>
+          </div>
+          <p class="text-gray-600">Operador: <strong>${os.operador}</strong> | Máquina: <strong>${os.maquina}</strong></p>
+          <p class="text-gray-700">Insumo: <strong>${os.insumoNome}</strong> — <strong>${fmtNum(os.qtd, 2)} t</strong> (${fmtNum(os.areaHa, 1)} ha)</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="copiarOS(${os.id})" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 font-bold text-gray-700 hover:bg-gray-50">Copiar OS (WhatsApp)</button>
+            ${!os.concluida ? `<button onclick="concluirOS(${os.id})" class="px-2.5 py-1 rounded-lg bg-agro-forest text-white font-bold hover:bg-agro-dark">Concluir & Baixar Estoque</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copiarOS(id) {
+      const os = ordensServico.find(x => x.id === id);
+      if (!os) return;
+      const msg = `[ORDEM DE SERVIÇO - AGROFLOW] Gleba: ${os.gleba} (${fmtNum(os.areaHa, 1)} ha - ${os.cultura}) | Operação: ${os.operacao} | Operador: ${os.operador} | Máquina: ${os.maquina} | Insumo: ${os.insumoNome} | Quantidade Total: ${fmtNum(os.qtd, 2)} t.`;
+      copiarTexto(msg, 'OS copiada para o WhatsApp!');
+    }
+
+    function concluirOS(id) {
+      const os = ordensServico.find(x => x.id === id);
+      if (!os || os.concluida) return;
+      const ins = estoque.find(i => i.id === os.insumoId);
+      if (ins) ins.saldo = Math.max(0, ins.saldo - os.qtd);
+      os.concluida = true;
+      salvarLS(KEY_ESTOQUE, estoque);
+      salvarLS(KEY_OS, ordensServico);
+      renderizarEstoque();
+      renderizarOS();
+      recalcularTudo();
+      showToast('OS concluída e estoque baixado automaticamente!');
+    }
+
+    /* ============================================================
+       11. BASE DE CULTURAS (ABA 5)
+    ============================================================ */
+    function renderizarTabelaCulturas() {
+      const q = normStr($('busca-tabela-culturas').value);
+      const lista = culturas.filter(c => !q || normStr(c.nome).includes(q));
+      $('tabela-culturas-body').innerHTML = lista.map(c => `
+        <tr class="hover:bg-agro-bg/60">
+          <td class="py-3 px-4">
+            <div class="font-extrabold text-agro-dark">${c.nome}</div>
+            <div class="text-[11px] text-gray-500">${c.ciclo} • ${c.espacamento} • ${c.epoca}</div>
+          </td>
+          <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-agro-mint text-agro-dark font-bold">${c.v2}%</span></td>
+          <td class="py-3 px-3 text-gray-700"><div>${c.plantio}</div><div class="text-[11px] text-gray-500">${c.cobertura}</div></td>
+          <td class="py-3 px-3 text-gray-600">
+            <div>R: ≤${c.pResinaBaixo} / ≤${c.pResinaMedio}</div>
+            <div class="text-[11px] text-flow-blue">M: ≤${c.pMehlichBaixo} / ≤${c.pMehlichMedio}</div>
+          </td>
+          <td class="py-3 px-3 text-gray-600">≤${c.kBaixo} / ≤${c.kMedio}</td>
+          <td class="py-3 px-3 text-right">
+            ${c.padrao ? '<span class="text-[11px] text-gray-400">Padrão</span>' : `<button onclick="excluirCultura('${c.id}')" class="text-red-600 font-bold hover:underline">Excluir</button>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function adicionarCultura(e) {
+      e.preventDefault();
+      const nome = $('nc-nome').value.trim().toUpperCase();
+      if (!nome) return;
+      const pB = numVal('nc-p-baixo') || 15;
+      const pM = numVal('nc-p-medio') || 40;
+      const isSP = regiaoAtual === 'sp';
+
+      culturas.push({
+        id: 'CUST_' + Date.now(),
+        nome,
+        v2: numVal('nc-v2') || 65,
+        pResinaBaixo: isSP ? pB : +(pB * 1.8).toFixed(1),
+        pResinaMedio: isSP ? pM : +(pM * 2.2).toFixed(1),
+        pMehlichBaixo: isSP ? +(pB * 0.55).toFixed(1) : pB,
+        pMehlichMedio: isSP ? +(pM * 0.45).toFixed(1) : pM,
+        kBaixo: numVal('nc-k-baixo') || 1.5,
+        kMedio: numVal('nc-k-medio') || 3.0,
+        plantio: $('nc-plantio').value.trim(),
+        cobertura: $('nc-cobertura').value.trim(),
+        antecedenciaDias: parseInt($('nc-ant').value, 10) || 60,
+        ciclo: $('nc-ciclo').value.trim() || 'Conforme cultivar',
+        espacamento: $('nc-espacamento').value.trim() || 'Padrão técnico',
+        epoca: $('nc-epoca').value.trim() || 'Regional',
+        obs: $('nc-obs').value.trim() || 'Cultura personalizada',
+        padrao: false
+      });
+      salvarLS(KEY_CULTURAS, culturas);
+      renderizarTabelaCulturas();
+      e.target.reset();
+      showToast(`Cultura "${nome}" cadastrada com sucesso!`);
+    }
+
+    function excluirCultura(id) {
+      culturas = culturas.filter(c => c.id !== id);
+      if (culturaSelecionadaId === id) culturaSelecionadaId = culturas[0].id;
+      salvarLS(KEY_CULTURAS, culturas);
+      renderizarTabelaCulturas();
+      recalcularTudo();
+      showToast('Cultura removida.');
+    }
+
+    function confirmarRestaurarCulturas() {
+      abrirModalConfirmacao('Restaurar Culturas', 'Restaurar as 12 culturas padrão do sistema?', () => {
+        culturas = JSON.parse(JSON.stringify(CULTURAS_PADRAO));
+        culturaSelecionadaId = 'MILHO';
+        $('input-cultura-search').value = 'MILHO';
+        salvarLS(KEY_CULTURAS, culturas);
+        renderizarTabelaCulturas();
+        recalcularTudo();
+        showToast('Base de culturas restaurada!');
+      });
+    }
+
+    /* ============================================================
+       12. RELATÓRIO, HISTÓRICO & EXPORTAÇÃO CSV
+    ============================================================ */
+    function copiarRelatorioWhatsApp() {
+      copiarTexto($('laudo-texto').textContent, 'Relatório copiado para o WhatsApp!');
+    }
+
+    function salvarGlebaHistorico() {
+      if (!ultimoCalculo) return;
+      historico.unshift({ ...ultimoCalculo, id: Date.now() });
+      salvarLS(KEY_HISTORICO, historico);
+      renderizarHistorico();
+      showToast(`Gleba "${ultimoCalculo.gleba}" salva no histórico!`);
+    }
+
+    function renderizarHistorico() {
+      setText('badge-historico', historico.length);
+      setText('hist-kpi-glebas', String(historico.length));
+      setText('hist-kpi-area', `${fmtNum(historico.reduce((s, h) => s + (h.areaHa || 0), 0), 1)} ha`);
+      setText('hist-kpi-calcario', `${fmtNum(historico.reduce((s, h) => s + (h.totalCalcarioT || 0), 0), 2)} t`);
+      setText('hist-kpi-custo', fmtMoeda(historico.reduce((s, h) => s + (h.investimentoTotal || 0), 0)));
+
+      const tbody = $('tabela-historico-body');
+      if (!historico.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-gray-400">Nenhuma análise salva ainda.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = historico.map(h => `
+        <tr class="hover:bg-agro-bg/60">
+          <td class="py-3 px-4 font-semibold text-gray-600">${fmtDataBR(h.dataPlantio)}</td>
+          <td class="py-3 px-4 font-extrabold text-agro-dark">${h.gleba}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-agro-mint text-agro-dark font-bold">${h.culturaNome}</span></td>
+          <td class="py-3 px-3 text-center font-semibold">${fmtNum(h.areaHa, 1)} ha</td>
+          <td class="py-3 px-3 text-center font-semibold">${fmtNum(h.V1, 1)}% / ${h.V2}%</td>
+          <td class="py-3 px-3 text-center font-extrabold text-agro-dark">${fmtNum(h.NC, 2)}</td>
+          <td class="py-3 px-3 text-right font-extrabold text-flow-blue">${fmtMoeda(h.investimentoTotal)}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <button onclick="carregarGleba(${h.id})" class="text-agro-forest font-bold hover:underline mr-2">Carregar</button>
+            <button onclick="excluirGleba(${h.id})" class="text-red-600 font-bold hover:underline">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function carregarGleba(id) {
+      const h = historico.find(x => x.id === id);
+      if (!h) return;
+      culturaSelecionadaId = culturas.some(c => c.id === h.culturaId) ? h.culturaId : culturas[0].id;
+      const cObj = culturas.find(c => c.id === culturaSelecionadaId);
+      $('input-cultura-search').value = cObj ? cObj.nome : h.culturaNome;
+      $('input-gleba').value = h.gleba;
+      $('input-area').value = h.areaHa;
+      $('input-data').value = h.dataPlantio;
+      $('input-p').value = h.P;
+      $('input-k').value = h.K;
+      $('input-ca').value = h.Ca;
+      $('input-mg').value = h.Mg;
+      $('input-hal').value = h.HAl;
+      $('input-al').value = h.Al || 0;
+      $('input-prnt').value = h.PRNT || 80;
+      $('input-kc').value = h.Kc || 0.85;
+      $('input-eto').value = h.ETo || 4.5;
+      $('input-efic').value = h.Efic || 100;
+      $('orc-preco-calcario').value = h.precoCalc || 200;
+      $('orc-dose-adubo').value = h.doseAduboKgHa ?? 300;
+      $('orc-preco-adubo').value = h.precoAdubo || 3200;
+
+      selecionarRegiao(h.regiao || 'sp');
+      setUnit(h.unidade || 'mmolc', false, false);
+      switchTab('solo');
+      showToast(`Gleba "${h.gleba}" carregada!`);
+    }
+
+    function excluirGleba(id) {
+      historico = historico.filter(x => x.id !== id);
+      salvarLS(KEY_HISTORICO, historico);
+      renderizarHistorico();
+      showToast('Registro excluído do histórico.');
+    }
+
+    function exportarCSV() {
+      if (!historico.length) { showToast('Nenhum registro para exportar.', 'error'); return; }
+      const header = ['Data Plantio', 'Gleba', 'Cultura', 'Area (ha)', 'Padrao', 'V1 (%)', 'V2 (%)', 'NC (t/ha)', 'Calcario Total (t)', 'Investimento Total (R$)', 'ETc (mm/dia)'];
+      const rows = historico.map(h => [
+        fmtDataBR(h.dataPlantio),
+        `"${(h.gleba || '').replace(/"/g, '""')}"`,
+        `"${(h.culturaNome || '').replace(/"/g, '""')}"`,
+        fmtNum(h.areaHa, 1),
+        h.regiao === 'sp' ? 'IAC (SP)' : 'Nacional',
+        fmtNum(h.V1, 1),
+        h.V2,
+        fmtNum(h.NC, 2),
+        fmtNum(h.totalCalcarioT, 2),
+        fmtNum(h.investimentoTotal, 2),
+        fmtNum(h.ETc, 2)
+      ].join(';'));
+      const csv = '\uFEFF' + [header.join(';'), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AgroFlow_3_Historico_${isoLocal(new Date())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado para Excel!');
+    }
+
+    /* ============================================================
+       13. INICIALIZAÇÃO
+    ============================================================ */
+    function init() {
+      culturas = carregarLS(KEY_CULTURAS, CULTURAS_PADRAO);
+      historico = carregarLS(KEY_HISTORICO, []);
+      estoque = carregarLS(KEY_ESTOQUE, ESTOQUE_PADRAO);
+      ordensServico = carregarLS(KEY_OS, []);
+      chuvas = carregarLS(KEY_CHUVA, {});
+
+      const hoje = new Date();
+      $('pluv-data').value = isoLocal(hoje);
+      $('pluv-data').max = isoLocal(hoje);
+
+      const cSearch = $('input-cultura-search');
+      cSearch.addEventListener('focus', () => abrirListaCulturas(true));
+      cSearch.addEventListener('input', () => abrirListaCulturas(false));
+
+      const ids = [
+        'input-gleba', 'input-area', 'input-data',
+        'input-p', 'input-k', 'input-ca', 'input-mg', 'input-hal', 'input-al', 'input-prnt',
+        'adv-extrator-p', 'orc-preco-calcario', 'orc-dose-adubo', 'orc-preco-adubo',
+        'input-kc', 'input-eto', 'input-efic', 'pluv-cad', 'pluv-lim'
+      ];
+      ids.forEach(id => {
+        const el = $(id);
+        if (el) {
+          el.addEventListener('input', () => { atualizarSeloManual(); recalcularTudo(); });
+          el.addEventListener('change', () => { atualizarSeloManual(); recalcularTudo(); });
+        }
+      });
+
+      renderizarEstoque();
+      renderizarOS();
+      renderizarTabelaCulturas();
+      renderizarHistorico();
+      recalcularTudo();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+  <!-- ==================== MÓDULO SUPABASE: LOGIN + PAINEL ADM ==================== -->
+<div id="af-auth-overlay" style="display:none; position:fixed; inset:0; background:#f0fdf4; z-index:9999; align-items:center; justify-content:center; padding:16px; font-family:system-ui, -apple-system, sans-serif;">
+  <div style="background:#fff; width:100%; max-width:420px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.08); padding:28px; border:1px solid #dcfce7;">
+    <h2 style="margin:0 0 6px; color:#14532d; font-size:22px; text-align:center;">AgroFlow System</h2>
+    <p id="af-auth-subtitle" style="margin:0 0 20px; color:#4b5563; font-size:14px; text-align:center;">Acesso restrito a utilizadores aprovados</p>
+
+    <!-- Formulário de Login / Cadastro -->
+    <div id="af-auth-forms">
+      <div id="af-nome-wrap" style="display:none; margin-bottom:12px;">
+        <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">Nome completo</label>
+        <input id="af-nome" type="text" placeholder="O teu nome" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">E-mail</label>
+        <input id="af-email" type="email" placeholder="seu@email.com" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px;">Palavra-passe</label>
+        <input id="af-pass" type="password" placeholder="••••••••" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+      </div>
+      <p id="af-auth-msg" style="display:none; font-size:13px; margin:0 0 12px; padding:8px 10px; border-radius:8px;"></p>
+      <button id="af-btn-submit" style="width:100%; background:#15803d; color:#fff; border:none; border-radius:8px; padding:11px; font-size:15px; font-weight:600; cursor:pointer;">Entrar</button>
+      <button id="af-btn-toggle" style="width:100%; background:transparent; color:#15803d; border:none; margin-top:10px; padding:6px; font-size:13px; cursor:pointer; font-weight:600;">Não tens conta? Criar cadastro</button>
+    </div>
+
+    <!-- Tela de Pendente / Bloqueado -->
+    <div id="af-status-screen" style="display:none; text-align:center;">
+      <p id="af-status-text" style="color:#374151; font-size:14px; line-height:1.5; margin-bottom:18px;"></p>
+      <button id="af-btn-logout-status" style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer;">Sair</button>
+    </div>
+  </div>
+</div>
+
+<!-- Botões flutuantes (Sair + Painel ADM) -->
+<div id="af-floating-bar" style="display:none; position:fixed; bottom:16px; right:16px; z-index:9990; gap:8px;">
+  <button id="af-btn-open-adm" style="display:none; background:#1e3a8a; color:#fff; border:none; border-radius:999px; padding:10px 16px; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.18);">Painel ADM</button>
+  <button id="af-btn-logout" style="background:#374151; color:#fff; border:none; border-radius:999px; padding:10px 16px; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.18);">Sair</button>
+</div>
+
+<!-- Modal do Painel ADM -->
+<div id="af-adm-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:10000; align-items:center; justify-content:center; padding:16px; font-family:system-ui, -apple-system, sans-serif;">
+  <div style="background:#fff; width:100%; max-width:720px; max-height:85vh; overflow:auto; border-radius:16px; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="margin:0; color:#111827; font-size:19px;">Painel ADM — Utilizadores</h3>
+      <button id="af-btn-close-adm" style="background:#e5e7eb; color:#111827; border:none; border-radius:8px; padding:6px 12px; cursor:pointer; font-weight:600;">Fechar</button>
+    </div>
+    <div id="af-adm-list" style="display:flex; flex-direction:column; gap:10px;">Carregando...</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const overlay = document.getElementById('af-auth-overlay');
+  const forms = document.getElementById('af-auth-forms');
+  const nomeWrap = document.getElementById('af-nome-wrap');
+  const msgEl = document.getElementById('af-auth-msg');
+  const btnSubmit = document.getElementById('af-btn-submit');
+  const btnToggle = document.getElementById('af-btn-toggle');
+  const statusScreen = document.getElementById('af-status-screen');
+  const statusText = document.getElementById('af-status-text');
+  const floatingBar = document.getElementById('af-floating-bar');
+  const btnOpenAdm = document.getElementById('af-btn-open-adm');
+  const admModal = document.getElementById('af-adm-modal');
+  const admList = document.getElementById('af-adm-list');
+
+  let isSignup = false;
+
+  function showMsg(text, isError) {
+    msgEl.textContent = text;
+    msgEl.style.display = 'block';
+    msgEl.style.background = isError ? '#fee2e2' : '#dcfce7';
+    msgEl.style.color = isError ? '#991b1b' : '#166534';
+  }
+
+  btnToggle.addEventListener('click', () => {
+    isSignup = !isSignup;
+    nomeWrap.style.display = isSignup ? 'block' : 'none';
+    btnSubmit.textContent = isSignup ? 'Criar conta' : 'Entrar';
+    btnToggle.textContent = isSignup ? 'Já tens conta? Entrar' : 'Não tens conta? Criar cadastro';
+    msgEl.style.display = 'none';
+  });
+
+  btnSubmit.addEventListener('click', async () => {
+    const email = document.getElementById('af-email').value.trim();
+    const password = document.getElementById('af-pass').value;
+    const nome = document.getElementById('af-nome').value.trim();
+
+    if (!email || !password) return showMsg('Preenche e-mail e palavra-passe.', true);
+    btnSubmit.disabled = true;
+
+    if (isSignup) {
+      const { error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { nome: nome || email.split('@')[0] } }
+      });
+      btnSubmit.disabled = false;
+      if (error) return showMsg(error.message, true);
+      showMsg('Cadastro criado! Se necessário, confirma o teu e-mail e aguarda aprovação do ADM.', false);
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btnSubmit.disabled = false;
+      if (error) return showMsg('E-mail ou palavra-passe inválidos.', true);
+      verificarSessao();
+    }
+  });
+
+  async function sair() {
+    await sb.auth.signOut();
+    floatingBar.style.display = 'none';
+    btnOpenAdm.style.display = 'none';
+    admModal.style.display = 'none';
+    verificarSessao();
+  }
+
+  document.getElementById('af-btn-logout').addEventListener('click', sair);
+  document.getElementById('af-btn-logout-status').addEventListener('click', sair);
+
+  async function verificarSessao() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      overlay.style.display = 'flex';
+      forms.style.display = 'block';
+      statusScreen.style.display = 'none';
+      floatingBar.style.display = 'none';
+      return;
+    }
+
+    const { data: perfil, error } = await sb
+      .from('perfis')
+      .select('id, nome, email, role, status')
+      .eq('id', session.user.id)
+      .single();
+
+    if (error || !perfil || perfil.status === 'pendente') {
+      overlay.style.display = 'flex';
+      forms.style.display = 'none';
+      statusScreen.style.display = 'block';
+      statusText.innerHTML = '<strong>Cadastro recebido!</strong><br>A tua conta está a aguardar aprovação do administrador para aceder ao AgroFlow.';
+      floatingBar.style.display = 'none';
+      return;
+    }
+
+    if (perfil.status === 'bloqueado') {
+      overlay.style.display = 'flex';
+      forms.style.display = 'none';
+      statusScreen.style.display = 'block';
+      statusText.innerHTML = '<strong>Acesso bloqueado.</strong><br>Esta conta foi suspensa pelo administrador.';
+      floatingBar.style.display = 'none';
+      return;
+    }
+
+    // Utilizador aprovado
+    overlay.style.display = 'none';
+    floatingBar.style.display = 'flex';
+    btnOpenAdm.style.display = perfil.role === 'admin' ? 'inline-block' : 'none';
+  }
+
+  async function carregarUsuarios() {
+    admList.innerHTML = 'Carregando...';
+    const { data, error } = await sb
+      .from('perfis')
+      .select('id, nome, email, role, status, criado_em')
+      .order('criado_em', { ascending: false });
+
+    if (error) {
+      admList.innerHTML = '<p style="color:#991b1b;">Erro ao carregar utilizadores.</p>';
+      return;
+    }
+
+    admList.innerHTML = data.map(u => {
+      const cor = u.status === 'aprovado' ? '#166534' : u.status === 'bloqueado' ? '#991b1b' : '#92400e';
+      const bg = u.status === 'aprovado' ? '#dcfce7' : u.status === 'bloqueado' ? '#fee2e2' : '#fef3c7';
+      return `
+        <div style="border:1px solid #e5e7eb; border-radius:10px; padding:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-weight:700; color:#111827;">${u.nome} ${u.role === 'admin' ? '<span style="font-size:11px; background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:99px;">ADM</span>' : ''}</div>
+            <div style="font-size:13px; color:#4b5563;">${u.email}</div>
+            <span style="display:inline-block; margin-top:4px; font-size:11px; font-weight:700; color:${cor}; background:${bg}; padding:2px 8px; border-radius:99px; text-transform:uppercase;">${u.status}</span>
+          </div>
+          ${u.role !== 'admin' ? `
+            <div style="display:flex; gap:6px;">
+              <button onclick="afAlterarStatus('${u.id}', 'aprovado')" style="background:#16a34a; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer;">Aprovar</button>
+              <button onclick="afAlterarStatus('${u.id}', 'bloqueado')" style="background:#dc2626; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer;">Bloquear</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.afAlterarStatus = async function (userId, novoStatus) {
+    await sb.from('perfis').update({ status: novoStatus }).eq('id', userId);
+    carregarUsuarios();
+  };
+
+  btnOpenAdm.addEventListener('click', () => {
+    admModal.style.display = 'flex';
+    carregarUsuarios();
+  });
+  document.getElementById('af-btn-close-adm').addEventListener('click', () => {
+    admModal.style.display = 'none';
+  });
+
+  verificarSessao();
+})();
+</script>
+</body>
+</html>
